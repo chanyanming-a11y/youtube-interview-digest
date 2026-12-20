@@ -6,9 +6,9 @@
 
 ## 近期（Next）
 
-- ⏳ **提高离线可测覆盖率**：当前 CI 覆盖率门禁为 45%，计量范围排除了三个纯网络脚本（`fetch_youtube.py` / `fetch_transcript_browser.py` / `analyze_signals.py`，它们需要联网与凭据）。下一步用本地假服务器（`http.server`）覆盖 `page_fallback.py` 的抓取与重定向路径，把门禁继续往上抬。
-- ⏳ **字幕来源继续兜底**：`yt-dlp → 页面降级 → 外部转写 → 浏览器导出 → 手动粘贴` 已有五层（外加 README 的手动导出指引）。继续补充常见失败场景的自动识别与更清晰的报错。
-- ⏳ **报告页无障碍与移动端**：键盘可达性、朗读控件与 `prefers-reduced-motion`、窄屏侧栏折叠。
+- ⏳ **提高离线可测覆盖率**：现有 100 项离线测试、覆盖率 48%，CI 门禁为 45%；计量范围排除三个纯网络脚本（`fetch_youtube.py` / `fetch_transcript_browser.py` / `analyze_signals.py`，它们需要联网与凭据）。下一步用本地假服务器（`http.server`）覆盖 `page_fallback.py` 的抓取与重定向路径，把门禁继续往上抬。
+- ⏳ **字幕来源继续兜底**：`yt-dlp → 页面降级 → 外部转写 → 浏览器导出 → cookies → 手动粘贴` 已有六层（外加 README 的手动导出指引）。继续补充常见失败场景的自动识别与更清晰的报错。
+- ⏳ **报告页无障碍**：键盘可达性、朗读控件与 `prefers-reduced-motion`。v1.3.0 已实现窄屏上下堆叠、视频吸顶、左栏可收起与分隔条调宽。
 
 ## 计划中（Later）
 

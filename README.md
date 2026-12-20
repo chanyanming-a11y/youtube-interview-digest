@@ -65,7 +65,7 @@ python3 -m pip install -r skills/youtube-interview-digest/requirements.txt   # P
 | 提到的书和资源 · 术语与更正 | 书籍、工具、公司、人物；译名与口误 / 字幕错误更正 |
 | 全文译稿 | 逐段中文译稿，可搜索、可显示英文，播放时自动滚到当前位置 |
 
-报告页本身还能：**点任意时间码即 seek**、**无干扰播放**（盖掉 YouTube 内嵌弹出的推荐栏）、**全文朗读**（三音源自动优选）、**离线单文件分享**。细节见 [docs/report-page.md](docs/report-page.md)。
+v1.3.0 起报告页是左右两栏：左栏「总结拓展」有 9 张可拖动排序的模块卡片，含由框架自动生成的思维导图；右栏「详解」按章节组织译稿，可在中文精读 / 中英对照 / 英文原文之间切换；视频放在可拖动、可缩放的浮窗里。页面还能**点任意时间码即 seek**、**无干扰播放**（盖掉 YouTube 内嵌弹出的推荐栏）、**全文朗读**（三音源自动优选，可选朗读范围）、**离线单文件分享**。细节见 [docs/report-page.md](docs/report-page.md)。
 
 ## 效果示例
 
@@ -83,12 +83,12 @@ python3 -m pip install -r skills/youtube-interview-digest/requirements.txt   # P
 
 <table>
 <tr>
-<td><img src="docs/images/02-framework.jpg" alt="内容结构"><br><sub>内容结构：按视频顺序分段，每个要点都能点回原视频</sub></td>
-<td><img src="docs/images/04-conflicts.jpg" alt="观点冲突"><br><sub>观点冲突：双方原话并排，下面是判断</sub></td>
+<td><img src="docs/images/02-framework.jpg" alt="思维导图"><br><sub>思维导图：由框架自动生成，可折叠、缩放与导出</sub></td>
+<td><img src="docs/images/04-conflicts.jpg" alt="观点冲突"><br><sub>左栏模块卡片：观点冲突等 9 个板块可拖动排序</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/05-hotspots.jpg" alt="讨论热点"><br><sub>讨论热点：回看高峰和评论里的时间戳</sub></td>
-<td><img src="docs/images/07-transcript.jpg" alt="全文译稿"><br><sub>全文译稿：可显示英文、可搜索、跟随播放</sub></td>
+<td><img src="docs/images/07-transcript.jpg" alt="章节详解"><br><sub>右栏详解：按章节归组，时间点可点击跳转</sub></td>
 </tr>
 </table>
 
@@ -139,7 +139,7 @@ YouTube 常对代理和机房 IP 要求「登录以确认你不是机器人」�
 | 3 | 视频描述里的外部转写（Substack 播客） | 带说话人分离和词级时间戳的转写 | 否 |
 | 4 | **自动浏览器导出**「显示文字记录」（Playwright 驱动本机 Chrome） | 字幕 | 否 |
 | 5 | `--cookies-from-browser chrome` / `--cookies cookies.txt` | 字幕 | **是，需明确同意** |
-| 6 | **用户手动导出**：「显示文字记录」复制全文，或提供 `.srt` / `.vtt` / `.json3` | 字幕 | 否 |
+| 6 | **用户手动导出**：「显示文字记录」复制全文，或提供 `.srt` / `.vtt` / `.json3` / 带时间戳的 txt | 字幕 | 否 |
 
 退出码：`0` 成功 · `2` URL / 网络错误 · `3` 被拦截且网页降级也失败 · `4` 除字幕外都已保存，需要按 4–6 层补字幕。
 
@@ -203,7 +203,7 @@ youtube-interview-digest/
 │   ├── scripts/                         fetch / page_fallback / transcript_utils
 │   │                                    / browser 导出 / 信号分析 / 渲染 / 本地服务
 │   ├── references/                      译稿规范 · 解构方法论 · digest 字段说明
-│   └── assets/report_template.html      报告模板
+│   └── assets/report_template.html      报告模板（r6 两栏布局）
 ├── examples/netflix-elizabeth-stone/    完整示例（报告 + 中间产物）
 ├── docs/                                落地页、案例解读、报告页与字幕抓取详解
 ├── tests/                               仅标准库的单元 / 安全测试

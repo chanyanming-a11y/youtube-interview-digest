@@ -65,13 +65,15 @@ A self-contained `report.html` plus a `report.md` whose timestamps are standard 
 | Books, tools, corrections | books, tools, companies, people; names and factual corrections |
 | Full transcript | paragraph-by-paragraph Chinese translation, searchable, optional English, auto-scrolls during playback |
 
-The page itself also gives you **click-to-seek timestamps**, **distraction-free playback** (it covers YouTube's embed chrome), **full-article read-aloud** (three voices, auto-selected) and **offline single-file sharing**. Details: [docs/report-page.en.md](docs/report-page.en.md).
+Since v1.3.0 the page has two columns: "Summary & extensions" on the left with nine draggable module cards (including a mind map generated from the framework), and "Details" on the right with the transcript grouped by chapter and switchable between Chinese / bilingual / English. The video lives in a draggable, resizable floating window. It also gives you **click-to-seek timestamps**, **distraction-free playback** (it covers YouTube's embed chrome), **read-aloud** (three voices, auto-selected, with a read scope) and **offline single-file sharing**. Details: [docs/report-page.en.md](docs/report-page.en.md).
 
 ## Example
 
 [Netflix CPTO Elizabeth Stone on Lenny's Podcast](https://www.youtube.com/watch?v=t0GiTyz4syY) — a 72-minute episode, ~13k words, 218 comment threads. The report has 113 clickable timestamps, 6 TL;DR items, 8 framework nodes, 10 verified quotes, 6 viewpoint conflicts, 6 hotspots and 2 fact-checks.
 
 👉 [Full report](examples/netflix-elizabeth-stone/) · [🌐 Live interactive version](https://chanyanming-a11y.github.io/youtube-interview-digest/example-report.html) · [Case study (中文)](docs/case-study.md)
+
+Both the committed example and the live interactive version are rendered with the v1.3.0 two-column template, in `--no-transcript` mode (no full translated transcript).
 
 ## Why not just paste the captions into a model?
 

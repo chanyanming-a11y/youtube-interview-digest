@@ -56,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # No --latest: the Latest badge must stay on v1.2.4.
+          # No --latest: backfilling old notes must not move the Latest badge.
           for t in v1.2.2 v1.2.1 v1.2.0 v1.1.4 v1.1.3; do
             gh release edit "$t" --title "$t" --notes-file "/tmp/notes-$t.md"
             echo "  ✓ notes written for $t"

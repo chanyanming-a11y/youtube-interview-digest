@@ -33,7 +33,7 @@ python3 -m unittest discover -s tests -v
 提交前请再跑一遍 lint 与覆盖率门禁（配置都在 `pyproject.toml`）：
 
 ```bash
-pip install ruff==0.16.10 coverage
+pip install ruff==0.16.10 "coverage[toml]"
 ruff check .                                    # 规则集 E,F,W,I,B,UP
 coverage run -m unittest discover -s tests -q   # 计量范围见 [tool.coverage.run]
 coverage report                                 # 阈值见 [tool.coverage.report] fail_under
@@ -41,7 +41,7 @@ coverage report                                 # 阈值见 [tool.coverage.repor
 
 CI（`.github/workflows/ci.yml`）在 push / PR 到 `main` 时会跑三件事：`ruff check`、Python 3.10–3.12 的 `py_compile` + 测试、以及覆盖率门禁。三者任一失败，徽章就会变红。
 
-覆盖率只在**离线可测**的脚本上计量——`fetch_youtube.py`（yt-dlp）、`fetch_transcript_browser.py`（登录态浏览器）、`analyze_signals.py`（远程模型）需要联网与凭据，已在 `[tool.coverage.run] omit` 中排除，改由人工冒烟验证。
+覆盖率只在**离线可测**的脚本上计量——`fetch_youtube.py`（yt-dlp）、`fetch_transcript_browser.py`（登录态浏览器）、`analyze_signals.py`（远程模型）需要联网与凭据，已在 `[tool.coverage.run] omit` 中排除，改由人工冒烟验证。v1.3.0 的模板与本地服务脚本体积增大后，新增了 `tests/test_serve_report_helpers.py` 覆盖配置加载、代理路由与语音选择等纯函数，目前 100 项测试、覆盖率 48%（门禁 45）。Python 3.10 没有标准库 `tomllib`，所以装的是 `coverage[toml]`。
 
 ## 从哪开始：good first issue
 

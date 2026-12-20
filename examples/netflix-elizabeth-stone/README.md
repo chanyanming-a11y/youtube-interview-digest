@@ -7,7 +7,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `report.html` | 交互报告。**下载后用浏览器打开**，或通过 GitHub Pages 访问（见下文） |
+| `report.html` | 交互报告，用 v1.3.0 的 r6 两栏模板渲染。**下载后用浏览器打开**，或通过 GitHub Pages 访问（见下文） |
 | `report.md` | Markdown 版，时间点是标准 YouTube 链接，在 GitHub 上可以直接阅读 |
 | `digest.json` | 结构化结果，agent 按 `references/digest-schema.md` 写出，渲染器读取它生成报告 |
 | `analysis_notes.md` | agent 的中间笔记：数据质量核对、叙事结构、事实核查、冲突和热度解读 |
