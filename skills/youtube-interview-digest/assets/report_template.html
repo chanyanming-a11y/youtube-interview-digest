@@ -6,47 +6,289 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>__TITLE__</title>
 <style>
-/* One accent colour (timecodes and the few things that need to stand out), everything else is ink + greys. */
+/* Layout r6 (AI好记-style): topbar · left = 总结拓展 modules (mind map + all digest modules) ·
+   right = 详解 (chapter-organised transcript) · floating, draggable video window. */
 :root{
-  --bg:#faf9f7;--paper:#fff;--ink:#1c1b1a;--sub:#55524e;--mute:#8c8782;--line:#e6e3de;--line2:#f0eeea;
-  --accent:#b3261e;--accent-bg:#f8ecea;
+  --bg:#f3f2ef;--paper:#fff;--ink:#1c1b1a;--sub:#55524e;--mute:#8c8782;--line:#e6e3de;--line2:#f0eeea;
+  --accent:#b3261e;--accent-bg:#f8ecea;--brand:#4f46e5;--brand-bg:#eef0ff;
   --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ff:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --lpw:46%;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 var(--ff);-webkit-font-smoothing:antialiased;overflow:hidden}
 a{color:inherit}
 b{font-weight:600}
-.wrap{max-width:1320px;margin:0 auto;padding:28px 28px 0;display:grid;grid-template-columns:420px 1fr;gap:48px;align-items:start}
-@media(max-width:1020px){.wrap{grid-template-columns:1fr;gap:24px;padding:16px}.side{position:static!important;max-height:none!important}}
+button{font-family:inherit}
+.grow{flex:1;min-width:0}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- sidebar */
-.side{position:sticky;top:20px;display:flex;flex-direction:column;gap:20px;max-height:calc(100vh - 40px);overflow:auto;padding-bottom:12px;scrollbar-width:thin}
-.side>*{flex:none}
-.player{background:#000;border-radius:6px;overflow:hidden;aspect-ratio:16/9;position:relative}
+/* ---------- top bar */
+.topbar{height:58px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+.tb-main{min-width:0;display:flex;align-items:center;gap:14px;flex:1}
+.tb-title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.tb-meta{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.tags{display:flex;gap:6px;overflow:hidden;flex-wrap:nowrap;min-width:0}
+.tag{font-size:12px;line-height:1;padding:6px 9px;border-radius:6px;background:var(--line2);color:var(--sub);white-space:nowrap}
+.tb-act{display:flex;gap:4px;flex:none}
+.tb-act a,.tb-act button{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub);text-decoration:none;background:none;border:0;padding:7px 10px;border-radius:8px;cursor:pointer}
+.tb-act a:hover,.tb-act button:hover{background:var(--line2);color:var(--ink)}
+.tb-act .on{color:var(--brand)}
+
+/* ---------- two-pane app */
+.app{height:calc(100vh - 58px);display:flex;gap:0;padding:12px}
+.lp{width:var(--lpw);min-width:360px;max-width:760px;flex:none;background:var(--paper);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.app.fold .lp{display:none}
+.split{width:12px;flex:none;cursor:col-resize;position:relative}
+.split::after{content:"";position:absolute;left:5px;top:50%;width:2px;height:36px;margin-top:-18px;border-radius:2px;background:#d6d2cc;opacity:0;transition:opacity .15s}
+.split:hover::after,body.sp-drag .split::after{opacity:1}
+.app.fold .split{display:none}
+.rail{display:none;flex:none;width:44px;margin-right:12px;background:var(--paper);border-radius:12px;align-items:flex-start;justify-content:center;padding-top:12px}
+.app.fold .rail{display:flex}
+.rp{flex:1;min-width:0;background:var(--paper);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+body.sp-drag{cursor:col-resize;user-select:none}
+body.sp-drag iframe{pointer-events:none}
+.iconbtn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:0;background:none;color:var(--sub);cursor:pointer}
+.iconbtn:hover{background:var(--line2);color:var(--ink)}
+
+/* ---------- left: 总结拓展 */
+.lp-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.lp-head b{font-size:16px}
+.lp-head .hint{font-size:12px;color:var(--mute);border-left:1px solid var(--line);padding-left:10px}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 12px}
+.mod{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:10px;border:1.5px solid transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink);user-select:none;position:relative;transition:transform .12s,box-shadow .12s,border-color .12s}
+.mod:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mod.on{border-color:currentColor}
+.mod.on span{color:var(--ink)}
+.mod .n{position:absolute;top:4px;right:7px;font:500 10.5px/1 var(--mono);opacity:.65}
+.mod.dragging{opacity:.4}
+.mod.over{transform:scale(1.04);box-shadow:0 0 0 2px var(--brand)}
+.mod-body{flex:1;min-height:0;overflow:auto;padding:4px 16px 20px;border-top:1px solid var(--line2);scrollbar-width:thin;position:relative}
+.mpanel{display:none}
+.mpanel.on{display:block}
+.mpanel.full.on{display:flex;flex-direction:column;height:100%}
+.mh{display:flex;align-items:baseline;gap:10px;margin:14px 0 10px}
+.mh h2{margin:0;font-size:16px;font-weight:600}
+.mh .desc{font-size:12.5px;color:var(--mute)}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:#fff3c4}100%{background:transparent}}
+
+/* mind map */
+.mm-bar{display:flex;align-items:center;gap:8px;margin:12px 0 10px}
+.seg{display:inline-flex;background:var(--line2);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:6px;font-size:13px;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.txtbtn{border:0;background:none;color:var(--sub);font-size:12.5px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.txtbtn:hover{background:var(--line2);color:var(--ink)}
+.mm-wrap{position:relative;flex:1;min-height:360px;border-radius:10px;background:#fcfcfb;border:1px solid var(--line2);overflow:hidden}
+.mm-wrap:fullscreen{background:#fff}
+#mmSvg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#mmSvg.panning{cursor:grabbing}
+.mm-n{cursor:pointer}
+.mm-n:hover .mm-lt{fill:var(--brand)}
+.mm-n.cur .mm-lt{fill:var(--accent);font-weight:600}
+.mm-ts{cursor:pointer}
+.mm-ts:hover{fill:var(--accent)!important;text-decoration:underline}
+.mm-tog{cursor:pointer}
+.mm-tools{position:absolute;right:10px;bottom:10px;display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.mm-tools button{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border:0;background:none;border-radius:7px;color:var(--sub);cursor:pointer;font-size:12px}
+.mm-tools button:hover{background:var(--line2);color:var(--ink)}
+.mm-tools .sep{width:1px;background:var(--line);margin:5px 3px}
+.mm-note{position:absolute;left:12px;bottom:12px;font-size:11.5px;color:var(--mute);pointer-events:none}
+.mm-zoom{font:11px var(--mono);color:var(--mute);min-width:40px;text-align:center;align-self:center}
+.outline{font-size:14px}
+.outline .o1{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line2)}
+.outline .o1:last-child{border-bottom:0}
+.outline .o1>h3{margin:0;font-size:15px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.outline .o1>h3 .no{font:600 12px var(--mono);color:var(--mute)}
+.outline .o1>p{margin:4px 0 6px;color:var(--sub);font-size:13.5px}
+.outline ul{list-style:none;margin:0;padding:0 0 0 22px}
+.outline li{position:relative;display:grid;grid-template-columns:56px 1fr;gap:8px;padding:2px 0;font-size:13.5px}
+.outline li::before{content:"";position:absolute;left:-14px;top:12px;width:5px;height:5px;border-radius:50%;background:#c9c4bd}
+
+/* shared list rows: timecode column + text */
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean>li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line2)}
+ul.clean>li:first-child{border-top:0}
+a.ts{font:500 13px/1.8 var(--mono);color:var(--accent);text-decoration:none;white-space:nowrap;border-radius:3px}
+a.ts:hover{text-decoration:underline;text-underline-offset:3px}
+a.ts.inline{font-size:.9em;margin:0 1px}
+a.ts.playing{background:var(--accent-bg)}
+h3.sub{font-size:12.5px;font-weight:600;color:var(--mute);margin:20px 0 4px;letter-spacing:.04em}
+
+/* brief */
+.oneliner{margin:4px 0 14px;font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:600}
+.value{display:grid;grid-template-columns:92px 1fr;gap:18px;align-items:start;background:#faf9f7;border-radius:10px;padding:14px 16px}
+.score b{font-family:var(--serif);font-size:38px;line-height:1;font-weight:700}
+.score span{font-size:13px;color:var(--mute);margin-left:2px}
+.score small{display:block;font-size:11.5px;color:var(--mute);margin-top:6px}
+.who{font-size:13.5px;color:var(--sub);margin-bottom:6px}
+.who em{font-style:normal;color:var(--mute)}
+.value>div:last-child{font-size:14px}
+.caveat{margin-top:16px;font-size:13px;color:var(--sub);border-left:2px solid var(--line);padding:2px 0 2px 14px}
+.caveat em{font-style:normal;color:var(--mute);display:block;margin-bottom:2px}
+/* framework timeline */
+.tl{position:relative;padding-left:20px}
+.tl::before{content:"";position:absolute;left:3px;top:10px;bottom:10px;width:1px;background:var(--line)}
+.node{position:relative;padding-bottom:18px}
+.node::before{content:"";position:absolute;left:-20px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.node h3{margin:0;font-size:15px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.node .range{font:12px var(--mono);color:var(--mute);font-weight:400}
+.node p{margin:3px 0 5px;color:var(--sub);font-size:14px}
+.node ul{margin:0;padding:0;list-style:none}
+.node li{display:grid;grid-template-columns:58px 1fr;gap:10px;font-size:13.5px;padding:1px 0}
+.chap{display:grid;grid-template-columns:58px 1fr;font-size:13px;padding:2px 0;color:var(--sub)}
+/* viewpoints */
+.vcard{padding:12px 0;border-top:1px solid var(--line2)}
+.vcard:first-child{border-top:0}
+.vcard h3{margin:0 0 3px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.vcard p{margin:0;color:var(--sub);font-size:14px}
+.vcard .ev{margin-top:5px;font-size:13px;color:var(--mute)}
+.speaker{font-size:12px;color:var(--mute);margin-bottom:2px}
+/* quotes */
+.quotes{display:flex;flex-direction:column;gap:18px}
+blockquote{margin:0;padding:2px 0 2px 16px;border-left:2px solid #e3b25a}
+blockquote .zh{font-family:var(--serif);font-size:16.5px;font-weight:600;line-height:1.65}
+blockquote .en{font-size:13px;color:var(--mute);margin-top:4px;font-style:italic}
+blockquote .why{font-size:13px;color:var(--sub);margin-top:5px}
+blockquote footer{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:12px;color:var(--mute)}
+/* conflicts */
+.cf{padding:14px 0;border-top:1px solid var(--line2)}
+.cf:first-child{border-top:0;padding-top:2px}
+.cf h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.ctype{font-size:12px;color:var(--mute);font-weight:400;margin-left:10px}
+.vs{display:grid;grid-template-columns:1fr 1px 1fr;gap:14px;align-items:stretch}
+.vsx{background:var(--line)}
+.side-a,.side-b{font-size:13.5px;color:var(--ink)}
+.side-a b,.side-b b{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:2px}
+.cf .an{margin-top:10px;font-size:13.5px;color:var(--sub)}
+.cf .an em,.hs .sup em{font-style:normal;color:var(--ink);font-weight:600;margin-right:6px}
+/* hotspots + heat */
+.heatbox{background:#faf9f7;border-radius:10px;padding:10px 12px 8px;margin-bottom:6px}
+.heat svg{width:100%;height:84px;display:block;cursor:pointer}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:2px;margin-right:5px;vertical-align:3px}
+.hs{display:grid;grid-template-columns:58px 1fr;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line2)}
+.hs:first-of-type{border-top:0}
+.hs .meter{grid-row:span 3;padding-top:2px}
+.hs .meter b{display:block;font:600 19px/1.1 var(--mono)}
+.hs .meter .bar{height:2px;background:var(--line);margin:6px 0 3px;width:44px}
+.hs .meter .bar i{display:block;height:2px;background:var(--accent)}
+.hs .meter small{font-size:11px;color:var(--mute)}
+.hs h3{margin:0;font-size:15px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hs .range{font:12px var(--mono);color:var(--mute);font-weight:400}
+.src{font-size:12px;color:var(--mute);font-weight:400}
+.hs p{margin:0;color:var(--sub);font-size:14px}
+.hs .sup{font-size:13.5px;color:var(--sub);margin-top:6px}
+.cmts{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.cmt{font-size:13px;color:var(--sub);padding-left:12px;border-left:2px solid var(--line)}
+.cmt em{font-style:normal;color:var(--mute);font-size:12px;margin-left:8px;white-space:nowrap}
+/* comment insights */
+.ci>div{padding:12px 0;border-top:1px solid var(--line2)}
+.ci>div:first-child{border-top:0}
+.ci h3{margin:0 0 3px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.stance{font-size:12px;color:var(--mute);font-weight:400;white-space:nowrap}
+.ci p{margin:0;font-size:14px;color:var(--sub)}
+.ci .meta{margin-top:4px;font-size:12px;color:var(--mute);display:flex;gap:10px;align-items:baseline}
+.res .note{color:var(--sub)}
+.tip{font-size:12px;color:var(--mute);line-height:1.6}
+
+/* ---------- right: 详解 */
+.rp-head{padding:10px 16px 8px;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:8px}
+.rp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rp-row input{flex:1;min-width:150px;max-width:320px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;background:var(--paper)}
+.rp-row input:focus{outline:none;border-color:var(--brand)}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:#cfcac3;color:var(--ink)}
+.chip.on{border-color:var(--brand);color:var(--brand);background:var(--brand-bg)}
+.readbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.readbar .rd{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);background:var(--paper);border-radius:18px;padding:4px 13px 4px 10px;font-size:13px;cursor:pointer;color:var(--ink);font-weight:600;transition:background .15s ease,color .15s ease}
+.readbar .rd:hover{background:var(--accent-bg)}
+.readbar .rd.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.readbar .rd .ico{width:16px;height:16px;fill:currentColor;stroke:none}
+.readbar select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12.5px;background:var(--paper);color:var(--sub)}
+.hintbox{position:relative;padding:7px 28px 7px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-bg);color:var(--accent);font-size:12px;line-height:1.6}
+.hintbox .x{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;line-height:1}
+.speaking{background:var(--accent-bg)!important;box-shadow:inset 3px 0 0 var(--accent);border-radius:4px;scroll-margin:90px}
+.rscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.article{max-width:860px;margin:0 auto;padding:22px 32px 40px}
+.hero{padding:2px 0 22px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12.5px;color:var(--mute)}
+.hero h1{font-family:var(--serif);font-size:27px;line-height:1.38;font-weight:700;margin:4px 0 4px;letter-spacing:.01em}
+.orig{font-size:13px;color:var(--mute);margin-bottom:10px}
+.metaline{font-size:13px;color:var(--sub)}
+.metaline span+span::before{content:"·";margin:0 8px;color:var(--mute)}
+.people{font-size:13px;color:var(--sub);margin-top:2px}
+.lead{margin:16px 0 0;font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:600;padding:12px 16px;background:#faf9f7;border-radius:10px;border-left:3px solid var(--accent)}
+.chap-sec{padding:26px 0 8px;scroll-margin-top:10px}
+.chap-sec>h2{margin:0 0 6px;font-size:20px;font-weight:700;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;line-height:1.45;position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0 6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.12)}
+.chap-sec>h2 .no{font:700 13px var(--mono);color:#fff;background:var(--ink);border-radius:5px;padding:1px 6px;transform:translateY(-2px)}
+.chap-sec>h2 .range{font:12px var(--mono);color:var(--mute);font-weight:400}
+.chap-sum{margin:2px 0 12px;font-size:14px;color:var(--sub);background:#faf9f7;border-radius:8px;padding:10px 14px}
+.chap-sum::before{content:"本章概要";display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px;letter-spacing:.06em}
+.row{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:8px 8px;border-radius:6px;transition:background .2s}
+.row:hover{background:#fbfaf8}
+.row.active{background:#fbf6e9}
+.row.hide{display:none}
+.row .txt{font-size:15.5px;line-height:1.9}
+.row .spk{font-size:12px;color:var(--mute);font-weight:600;margin-right:6px}
+.row .en{display:none;color:var(--mute);font-size:13.5px;margin-top:3px;line-height:1.7}
+.article.mode-bi .row .en{display:block}
+.article.mode-en .row .en{display:block;color:var(--ink);font-size:15px;margin-top:0}
+.article.mode-en .row .zh.has-en{display:none}
+.bdgs{display:inline-flex;gap:4px;margin-left:6px;vertical-align:1px}
+.bdg{border:0;border-radius:4px;padding:0 6px;font-size:11px;line-height:18px;cursor:pointer;font-weight:500}
+.bdg:hover{filter:brightness(.95);text-decoration:underline}
+mark{background:#f6e3a1;padding:0 1px}
+.foot{color:var(--mute);font-size:12px;padding:22px 0 8px;border-top:1px solid var(--line);margin-top:26px}
+.foot a{text-underline-offset:3px}
+.foot .build{color:var(--accent);border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:11px}
+.rp-foot{height:40px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--mute)}
+.rp-foot .nav{display:flex;align-items:center;gap:6px}
+.rp-foot .nav button{border:0;background:none;color:var(--sub);cursor:pointer;font-size:12.5px;padding:4px 8px;border-radius:6px}
+.rp-foot .nav button:hover:not(:disabled){background:var(--line2);color:var(--ink)}
+.rp-foot .nav button:disabled{opacity:.4;cursor:default}
+.rp-foot .pbar{width:90px;height:3px;border-radius:2px;background:var(--line2);overflow:hidden}
+.rp-foot .pbar i{display:block;height:100%;width:0;background:var(--brand)}
+
+/* ---------- floating, draggable video window */
+.fwin{position:fixed;z-index:60;left:0;top:0;width:420px;background:var(--paper);border-radius:10px;overflow:hidden;box-shadow:0 14px 44px rgba(20,17,15,.24),0 0 0 1px rgba(20,17,15,.08);transition:opacity .18s ease,transform .18s ease}
+.fwin.hidden{opacity:0;pointer-events:none;transform:translateY(10px) scale(.97)}
+.fw-bar{height:34px;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px;cursor:move;user-select:none;-webkit-user-select:none;font-size:12.5px;color:var(--sub);border-bottom:1px solid var(--line2);touch-action:none}
+.fw-bar .ico{width:15px;height:15px}
+.fw-bar .now{font:12px var(--mono);color:var(--mute);margin-left:4px}
+.fw-bar .iconbtn{width:26px;height:26px;cursor:pointer}
+.fw-bar .iconbtn .ico{width:15px;height:15px}
+.fw-grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;z-index:9;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.75) 58%,transparent 58%,transparent 70%,rgba(255,255,255,.75) 70%,rgba(255,255,255,.75) 78%,transparent 78%);touch-action:none}
+.fwin.min .player{aspect-ratio:auto;height:0}
+.fwin.min .fw-grip{display:none}
+body.fw-drag{user-select:none;-webkit-user-select:none}
+body.fw-drag iframe,body.fw-drag .fwin .clean{pointer-events:none!important}
+body.fw-drag .fwin{transition:none}
+
+.player{background:#000;overflow:hidden;aspect-ratio:16/9;position:relative}
 .player iframe,.player #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player .fallback{position:absolute;inset:0;display:none;background:#0d0d0d center/cover no-repeat;color:#fff;cursor:pointer;text-align:center}
 .player .fallback::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.42),rgba(8,8,8,.05) 42%,rgba(8,8,8,.86))}
 .player .fallback>*{position:relative;z-index:1}
-.player .fb-center{position:absolute;inset:0 0 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0 16px}
-.player .fb-play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease}
+.player a.fb-center{position:absolute;inset:0 0 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 16px;color:inherit;text-decoration:none;cursor:pointer}
+.player a.fb-center:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.player .fb-play{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease}
 .player .fallback:hover .fb-play{transform:scale(1.09);box-shadow:0 10px 30px rgba(0,0,0,.55)}
-.player .fb-play svg{width:22px;height:22px;fill:#14110f;margin-left:3px}
-.player .fb-label{font-weight:600;font-size:13.5px;line-height:1.5;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.player .fb-play svg{width:20px;height:20px;fill:#14110f;margin-left:3px}
+.player .fb-label{font-weight:600;font-size:13px;line-height:1.5;text-shadow:0 1px 12px rgba(0,0,0,.7)}
 .player .fb-note{font-size:11.5px;line-height:1.55;color:#cecac4;max-width:300px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.player .fb-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:12px;background:linear-gradient(0deg,rgba(8,8,8,.9),rgba(8,8,8,.45) 60%,transparent)}
-.player .fb-bar .grow{flex:1;min-width:0;color:#bdb8b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.player .fb-copy{flex:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:13px;padding:3px 10px;font:inherit;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.player .fb-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:11.5px;background:linear-gradient(0deg,rgba(8,8,8,.9),rgba(8,8,8,.45) 60%,transparent)}
+.player .fb-bar .grow{color:#bdb8b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.player .fb-copy{flex:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:13px;padding:2px 9px;font:inherit;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .player .fb-copy:hover{background:rgba(255,255,255,.24)}
 .player .fb-copy.done{background:#fff;color:#14110f;border-color:#fff}
 .player .fb-open{flex:none;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:1px}
-/* clean (no-distraction) surface — an always-on shield over the iframe.
-   Cross-origin YouTube chrome (title bar, channel row, "more videos", end-screen
-   suggestions, share/watch-later, watermark) can't be styled away; instead the
-   shield swallows every pointer event so YouTube never even gets a hover, and
-   switches to an opaque poster cover while paused/ended. Our own minimal controls
-   live in .cbar. */
+/* clean (no-distraction) surface — an always-on shield over the iframe: swallows every
+   pointer event so YouTube never gets a hover (no title bar / more-videos / end screen),
+   and becomes an opaque poster while paused/ended. Our own minimal controls live in .cbar. */
 .player .clean{position:absolute;inset:0;z-index:3;cursor:pointer;visibility:hidden;background:transparent}
 .player .clean.on{background:#0d0d0d}
 .player .clean .cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none}
@@ -55,225 +297,148 @@ b{font-weight:600}
 .player .clean.on::after{opacity:1;background:linear-gradient(180deg,rgba(8,8,8,.32),rgba(8,8,8,.03) 44%,rgba(8,8,8,.5))}
 .player .clean .cplay{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .player .clean.on .cplay{display:flex}
-.player .clean .cbtn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .18s ease}
+.player .clean .cbtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .18s ease}
 .player .clean:hover .cbtn{transform:scale(1.08)}
-.player .clean .cbtn svg{width:22px;height:22px;fill:#14110f;margin-left:3px}
+.player .clean .cbtn svg{width:20px;height:20px;fill:#14110f;margin-left:3px}
 .player .clean .ctxt{font-size:12.5px;font-weight:600;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7)}
-.player .ctoggle{position:absolute;top:9px;right:9px;z-index:6;font:inherit;font-size:11px;line-height:1.4;color:#fff;background:rgba(20,17,15,.6);border:1px solid rgba(255,255,255,.34);border-radius:12px;padding:3px 9px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s ease}
+.player .ctoggle{position:absolute;top:8px;right:8px;z-index:6;font:inherit;font-size:11px;line-height:1.4;color:#fff;background:rgba(20,17,15,.6);border:1px solid rgba(255,255,255,.34);border-radius:12px;padding:2px 8px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s ease}
 .player:hover .ctoggle,.player .ctoggle:focus{opacity:1}
-/* our own minimal controls (clean mode) */
-.player .cbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;padding:9px 11px;background:linear-gradient(0deg,rgba(8,8,8,.8),rgba(8,8,8,.15) 65%,transparent);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.player .cbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;padding:8px 22px 8px 11px;background:linear-gradient(0deg,rgba(8,8,8,.8),rgba(8,8,8,.15) 65%,transparent);opacity:0;pointer-events:none;transition:opacity .2s ease}
 .player:hover .cbar,.player .cbar.show{opacity:1;pointer-events:auto}
 .player .cbar .ptrack{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3);cursor:pointer;position:relative}
 .player .cbar .pfill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#e23b2e;width:0}
-.player .cbar .ptime{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#fff;white-space:nowrap}
-.player .cbar button{font:inherit;font-size:11.5px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:3px 9px;cursor:pointer;transition:background .15s ease}
+.player .cbar .ptime{font-family:var(--mono);font-size:11px;color:#fff;white-space:nowrap}
+.player .cbar button{font:inherit;font-size:11px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:2px 8px;cursor:pointer;transition:background .15s ease}
 .player .cbar button:hover{background:rgba(255,255,255,.3)}
 .player .fallback{z-index:7}
-.panel h4{margin:0 0 8px;font-size:12px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
-.panel+.panel{border-top:1px solid var(--line);padding-top:16px}
-.now{font:12px var(--mono);color:var(--mute)}
-.heat svg{width:100%;height:84px;display:block;cursor:pointer}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:2px;margin-right:5px;vertical-align:3px}
-.toc a{display:block;padding:3px 0;text-decoration:none;color:var(--sub);font-size:14px}
-.toc a:hover{color:var(--accent)}
-.chap{display:grid;grid-template-columns:62px 1fr;font-size:13px;padding:2px 0;color:var(--sub)}
-.tip{font-size:12px;color:var(--mute);line-height:1.6}
 
-/* ---------- main column: one continuous document, sections separated by rules */
-main{min-width:0;max-width:820px;padding-bottom:40px}
-.hero{padding:4px 0 28px;border-bottom:1px solid var(--ink)}
-.kicker{font-size:13px;color:var(--mute)}
-.hero h1{font-family:var(--serif);font-size:30px;line-height:1.35;font-weight:700;margin:6px 0 6px;letter-spacing:.01em}
-.orig{font-size:13px;color:var(--mute);margin-bottom:14px}
-.metaline{font-size:13px;color:var(--sub)}
-.metaline span+span::before{content:"·";margin:0 8px;color:var(--mute)}
-.people{font-size:13px;color:var(--sub);margin-top:2px}
-.oneliner{margin:22px 0 0;font-family:var(--serif);font-size:20px;line-height:1.6;font-weight:600}
-.kw{margin-top:12px;font-size:13px;color:var(--mute)}
-
-section{padding:34px 0 30px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
-section:last-of-type{border-bottom:0}
-section>h2{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:.01em}
-section>.desc{color:var(--mute);font-size:13px;margin:0 0 18px}
-section>h2+*:not(.desc){margin-top:16px}
-h3.sub{font-size:13px;font-weight:600;color:var(--mute);margin:26px 0 6px;letter-spacing:.04em}
-
-/* list rows: timecode column + text */
-ul.clean{list-style:none;padding:0;margin:0}
-ul.clean>li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line2)}
-ul.clean>li:first-child{border-top:0}
-
-/* timecode: plain monospace link in the accent colour */
-a.ts{font:500 13px/1.8 var(--mono);color:var(--accent);text-decoration:none;white-space:nowrap;border-radius:3px}
-a.ts:hover{text-decoration:underline;text-underline-offset:3px}
-a.ts.inline{font-size:.9em;margin:0 1px}
-a.ts.playing{background:var(--accent-bg)}
-
-/* value */
-.value{display:grid;grid-template-columns:110px 1fr;gap:24px;align-items:start}
-.score{padding-top:2px}
-.score b{font-family:var(--serif);font-size:44px;line-height:1;font-weight:700}
-.score span{font-size:14px;color:var(--mute);margin-left:2px}
-.score small{display:block;font-size:12px;color:var(--mute);margin-top:6px}
-.who{font-size:14px;color:var(--sub);margin-bottom:8px}
-.who em{font-style:normal;color:var(--mute)}
-.caveat{margin-top:18px;font-size:13px;color:var(--sub);border-left:2px solid var(--line);padding:2px 0 2px 14px}
-.caveat em{font-style:normal;color:var(--mute);display:block;margin-bottom:2px}
-
-/* framework timeline */
-.tl{position:relative;padding-left:20px}
-.tl::before{content:"";position:absolute;left:3px;top:10px;bottom:10px;width:1px;background:var(--line)}
-.node{position:relative;padding-bottom:22px}
-.node::before{content:"";position:absolute;left:-20px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
-.node h3{margin:0;font-size:16px;font-weight:600;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.node .range{font:12px var(--mono);color:var(--mute);font-weight:400}
-.node p{margin:4px 0 6px;color:var(--sub)}
-.node ul{margin:0;padding:0;list-style:none}
-.node li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:14px;padding:1px 0}
-
-/* viewpoints */
-.vp{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 36px}
-.vcard{padding:14px 0;border-top:1px solid var(--line2)}
-.vcard h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.vcard p{margin:0;color:var(--sub);font-size:14px}
-.vcard .ev{margin-top:6px;font-size:13px;color:var(--mute)}
-.speaker{font-size:12px;color:var(--mute);margin-bottom:2px}
-
-/* quotes */
-.quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px 36px}
-blockquote{margin:0;padding:0 0 0 16px;border-left:2px solid var(--line)}
-blockquote .zh{font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.65}
-blockquote .en{font-size:13px;color:var(--mute);margin-top:4px;font-style:italic}
-blockquote .why{font-size:13px;color:var(--sub);margin-top:6px}
-blockquote footer{display:flex;gap:10px;align-items:baseline;margin-top:6px;font-size:12px;color:var(--mute)}
-
-/* conflicts */
-.cf{padding:18px 0;border-top:1px solid var(--line2)}
-.cf:first-of-type{border-top:0;padding-top:4px}
-.cf h3{margin:0 0 10px;font-size:16px;font-weight:600}
-.ctype{font-size:12px;color:var(--mute);font-weight:400;margin-left:10px}
-.vs{display:grid;grid-template-columns:1fr 1px 1fr;gap:18px;align-items:stretch}
-.vsx{background:var(--line)}
-.side-a,.side-b{font-size:14px;color:var(--ink)}
-.side-a b,.side-b b{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:2px}
-.cf .an{margin-top:12px;font-size:14px;color:var(--sub)}
-.cf .an em,.hs .sup em{font-style:normal;color:var(--ink);font-weight:600;margin-right:6px}
-@media(max-width:640px){.vs{grid-template-columns:1fr}.vsx{display:none}.value{grid-template-columns:1fr}}
-
-/* hotspots */
-.hs{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;padding:18px 0;border-top:1px solid var(--line2)}
-.hs:first-of-type{border-top:0;padding-top:4px}
-.hs .meter{grid-row:span 3;padding-top:2px}
-.hs .meter b{display:block;font:600 20px/1.1 var(--mono)}
-.hs .meter .bar{height:2px;background:var(--line);margin:6px 0 3px;width:48px}
-.hs .meter .bar i{display:block;height:2px;background:var(--accent)}
-.hs .meter small{font-size:11px;color:var(--mute)}
-.hs h3{margin:0;font-size:16px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.hs .range{font:12px var(--mono);color:var(--mute);font-weight:400}
-.src{font-size:12px;color:var(--mute);font-weight:400}
-.hs p{margin:0;color:var(--sub);font-size:14px}
-.hs .sup{font-size:14px;color:var(--sub);margin-top:6px}
-.cmts{margin-top:8px;display:flex;flex-direction:column;gap:6px}
-.cmt{font-size:13px;color:var(--sub);padding-left:12px;border-left:2px solid var(--line)}
-.cmt em{font-style:normal;color:var(--mute);font-size:12px;margin-left:8px;white-space:nowrap}
-
-/* comment insights */
-.ci{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 36px}
-.ci>div{padding:14px 0;border-top:1px solid var(--line2)}
-.ci h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.stance{font-size:12px;color:var(--mute);font-weight:400;white-space:nowrap}
-.ci p{margin:0;font-size:14px;color:var(--sub)}
-.ci .meta{margin-top:4px;font-size:12px;color:var(--mute);display:flex;gap:10px;align-items:baseline}
-
-/* resources / glossary */
-.res b{font-weight:600}
-.res .note{color:var(--sub)}
-
-/* transcript */
-.tr-tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.tr-tools input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:14px;background:var(--paper)}
-.tr-tools input:focus{outline:none;border-color:var(--ink)}
-.tr-tools button{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--sub)}
-.tr-tools button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
-/* ---------- read-aloud toolbar (top, under title) */
-.readbar{display:flex;align-items:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
-.readbar .rd{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ink);background:var(--paper);border-radius:20px;padding:7px 15px 7px 12px;font-size:14px;cursor:pointer;color:var(--ink);font-weight:600;transition:background .15s ease,color .15s ease}
-.readbar .rd:hover{background:var(--accent-bg)}
-.readbar .rd.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.readbar .rd .ico{width:18px;height:18px;fill:currentColor;flex:none}
-.readbar select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:13px;background:var(--paper);color:var(--sub)}
-.readbar .tip{align-self:center}
-/* reading highlight for the block currently being spoken */
-.speaking{background:var(--accent-bg);box-shadow:inset 3px 0 0 var(--accent);border-radius:4px;scroll-margin:90px}
-.tr{max-height:720px;overflow:auto;padding-right:8px;border-top:1px solid var(--line)}
-.tr .row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line2)}
-.tr .row.active{background:#fbf6e9}
-.tr .row.hide{display:none}
-.tr .spk{font-size:12px;color:var(--mute);font-weight:600;margin-right:6px}
-.tr .en{display:none;color:var(--mute);font-size:13px;margin-top:2px}
-.tr.bi .en{display:block}
-.tr .row.speaking{background:var(--accent-bg);box-shadow:inset 3px 0 0 var(--accent)}
-.tr-tools select{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:6px 8px;font-size:13px;color:var(--sub);cursor:pointer}
-.tr-tools .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
-mark{background:#f6e3a1;padding:0 1px}
-.foot{color:var(--mute);font-size:12px;padding:24px 0 48px;border-top:1px solid var(--ink);margin-top:8px}
-.foot a{text-underline-offset:3px}
-.foot .build{color:var(--accent);border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-family:var(--mono);font-size:11px}
+/* ---------- narrow screens: stack, video sticks to the top */
+@media(max-width:900px){
+  body{overflow:auto;height:auto;display:flex;flex-direction:column}
+  .topbar{order:-2}
+  .topbar{height:auto;flex-wrap:wrap;padding:10px 14px}.tb-title{max-width:100%}
+  .app{height:auto;flex-direction:column;padding:8px;gap:8px}
+  .lp{width:auto!important;min-width:0;max-width:none;max-height:none}
+  .split,.rail,.fw-grip,#fwSize,#fwDock{display:none!important}
+  .mod-body{overflow:visible}
+  .mpanel.full.on{height:auto}.mm-wrap{height:420px;flex:none}
+  .rscroll{overflow:visible}
+  .rp{overflow:visible}
+  .fwin{position:sticky;top:0;left:auto!important;top:0!important;width:100%!important;border-radius:0;order:-1}
+  .fw-bar{cursor:default}
+  .fw-bar>span:not(.now):not(.grow){display:none}
+  .chap-sec>h2{position:static;box-shadow:none}
+  .article{padding:16px}
+  .vs{grid-template-columns:1fr}.vsx{display:none}.value{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <aside class="side">
-    <div class="player">
-      <div id="yt"></div>
-      <div class="clean" id="clean" role="button" tabindex="0" aria-label="播放 / 继续播放">
-        <img class="cimg" id="cleanImg" alt="" referrerpolicy="no-referrer">
-        <div class="cplay">
-          <div class="cbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
-          <div class="ctxt" id="cleanMsg">播放</div>
-        </div>
-      </div>
-      <div class="cbar" id="cbar">
-        <div class="ptrack" id="cprog"><div class="pfill" id="cpfill"></div></div>
-        <span class="ptime" id="ctime">0:00 / 0:00</span>
-        <button id="cfs" type="button" title="全屏">全屏</button>
-      </div>
-      <div class="fallback" id="fallback" role="button" tabindex="0" aria-label="在 YouTube 播放">
-        <div class="fb-center">
-          <div class="fb-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
-          <div class="fb-label" id="fbmsg">在 YouTube 播放</div>
-          <div class="fb-note" id="fbtip">点时间码会在新标签页打开 YouTube，并跳到对应位置。</div>
-        </div>
-        <div class="fb-bar">
-          <span class="grow" id="fbserve">本地文件打开时 YouTube 禁止内嵌；用本地服务预览即可在本页播放</span>
-          <button class="fb-copy" id="fbcopy" type="button">复制预览命令</button>
-          <a class="fb-open" id="openyt" target="_blank" rel="noopener">打开</a>
-        </div>
-      </div>
-      <button class="ctoggle" id="cleanToggle" type="button" title="无干扰画面：用干净封面遮挡 YouTube 的标题栏 / 推荐 / 结束页；点此切换回原画面">无干扰 ✓</button>
-    </div>
-    <div class="panel heat" id="heatPanel">
-      <h4><span>观看热度</span><span class="now" id="nowTs"></span></h4>
-      <div id="heatSvg"></div>
-      <div class="legend"><span><i style="background:#c9c4bd"></i>重复观看</span><span><i style="background:var(--ink);height:6px;width:6px;border-radius:50%;vertical-align:1px"></i>评论里提到的时间</span><span><i style="background:var(--accent)"></i>讨论热点</span></div>
-    </div>
-    <div class="panel toc" id="toc"><h4>目录</h4></div>
-    <div class="panel" id="chapters" style="display:none"><h4>视频章节</h4></div>
+<header class="topbar">
+  <div class="tb-main">
+    <div class="tb-title" id="tbTitle"></div>
+    <div class="tb-meta" id="tbMeta"></div>
+    <div class="tags" id="tbTags"></div>
+  </div>
+  <div class="tb-act">
+    <button id="vidToggle" type="button" title="显示 / 隐藏视频浮窗"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>视频</span></button>
+    <a id="tbOrig" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M10 14L20 4M14 4h6v6M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>原链接</a>
+    <a id="tbMd" download><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>导出</a>
+  </div>
+</header>
+
+<div class="app" id="app">
+  <div class="rail"><button class="iconbtn" id="lpOpen" title="展开总结拓展"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg></button></div>
+  <aside class="lp" id="lp">
+    <div class="lp-head"><b>总结拓展</b><span class="hint grow">拖动卡片调整顺序，第一位默认打开</span>
+      <button class="iconbtn" id="lpFold" title="收起左栏"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button></div>
+    <div class="mods" id="mods"></div>
+    <div class="mod-body" id="modBody"></div>
   </aside>
-  <main id="main"></main>
+  <div class="split" id="split" title="拖动调整左右宽度"></div>
+  <main class="rp" id="rp">
+    <div class="rp-head">
+      <div class="rp-row">
+        <div class="seg" id="modeSeg"></div>
+        <input id="q" placeholder="搜索译稿或英文原文">
+        <button id="follow" class="chip on" type="button" title="播放时自动滚到当前段落">跟随播放</button>
+      </div>
+      <div class="readbar">
+        <button id="readAll" class="rd" type="button" title="朗读（详解全文 / 当前左侧模块）">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          <span class="lbl">朗读全文</span>
+        </button>
+        <select id="rdScope" title="朗读范围"><option value="article" selected>右侧详解</option><option value="module">左侧当前模块</option></select>
+        <select id="rdLang"></select>
+        <select id="rdRate"><option value="0.85">0.85×</option><option value="0.95" selected>1.0×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+        <select id="rdSrc" title="朗读音源"><option value="native" selected>浏览器</option><option value="edge" hidden>微软语音</option><option value="system" hidden>本机语音</option><option value="doubao" hidden>豆包</option></select>
+        <span class="tip">双击任意段落从该处起读</span>
+      </div>
+    </div>
+    <div class="rscroll" id="rscroll"><div class="article mode-zh" id="main"></div></div>
+    <div class="rp-foot">
+      <span>阅读进度 <b id="pct">0%</b></span><div class="pbar"><i id="pbar"></i></div>
+      <span class="grow"></span>
+      <div class="nav"><button id="chPrev" type="button">‹ 上一章</button><span id="chIdx">1 / 1</span><button id="chNext" type="button">下一章 ›</button></div>
+      <span class="grow"></span>
+      <span>AI 生成，仅供参考</span>
+    </div>
+  </main>
 </div>
+
+<div class="fwin" id="fwin">
+  <div class="fw-bar" id="fwBar" title="按住拖动视频窗口">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+    <span>拖动</span><span class="now" id="nowTs"></span><span class="grow"></span>
+    <button class="iconbtn" id="fwSize" type="button" title="切换大小（小 / 中 / 大）"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M4 20l6-6M20 4l-6 6"/></svg></button>
+    <button class="iconbtn" id="fwDock" type="button" title="复位到右上角"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="7" width="6" height="4" rx="1"/></svg></button>
+    <button class="iconbtn" id="fwMin" type="button" title="收起画面（继续播放声音）"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="iconbtn" id="fwClose" type="button" title="关闭浮窗（顶栏「视频」可再打开）"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="player">
+    <div id="yt"></div>
+    <div class="clean" id="clean" role="button" tabindex="0" aria-label="播放 / 继续播放">
+      <img class="cimg" id="cleanImg" alt="" referrerpolicy="no-referrer">
+      <div class="cplay">
+        <div class="cbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="ctxt" id="cleanMsg">播放</div>
+      </div>
+    </div>
+    <div class="cbar" id="cbar">
+      <div class="ptrack" id="cprog"><div class="pfill" id="cpfill"></div></div>
+      <span class="ptime" id="ctime">0:00 / 0:00</span>
+      <button id="cfs" type="button" title="全屏">全屏</button>
+    </div>
+    <div class="fallback" id="fallback" role="button" tabindex="0" aria-label="在 YouTube 播放">
+      <a class="fb-center" id="openytMain" href="#" target="_blank" rel="noopener" aria-label="在 YouTube 打开视频">
+        <div class="fb-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="fb-label" id="fbmsg">在 YouTube 播放</div>
+        <div class="fb-note" id="fbtip">点时间码会在新标签页打开 YouTube，并跳到对应位置。</div>
+      </a>
+      <div class="fb-bar">
+        <span class="grow" id="fbserve">本地文件打开时 YouTube 禁止内嵌；用本地服务预览即可在本页播放</span>
+        <button class="fb-copy" id="fbcopy" type="button">复制预览命令</button>
+        <a class="fb-open" id="openyt" target="_blank" rel="noopener">打开</a>
+      </div>
+    </div>
+    <button class="ctoggle" id="cleanToggle" type="button" title="无干扰画面：用干净封面遮挡 YouTube 的标题栏 / 推荐 / 结束页；点此切换回原画面">无干扰 ✓</button>
+  </div>
+  <div class="fw-grip" id="fwGrip" title="拖动调整大小"></div>
+</div>
+
 <script type="application/json" id="data">__DATA_JSON__</script>
 <script>
 (function(){
 const D = JSON.parse(document.getElementById('data').textContent);
 const M = D.meta || {}, G = D.digest || {}, S = D.signals || {};
 const VID = M.id;
-const DUR = M.duration || 0;
+let DUR = M.duration || 0;
 const PLATFORM = (M.platform || (/youtube\.com|youtu\.be/.test(M.url || '') ? 'youtube' : 'generic'));
 const $ = s => document.querySelector(s);
+const $$ = (s, r) => [].slice.call((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+                set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 
 /* ---------- time helpers */
 function sec(v){
@@ -291,17 +456,16 @@ function link(t){
   if (PLATFORM === 'bilibili') return VID ? `https://www.bilibili.com/video/${VID}?t=${s}` : '#';
   if (PLATFORM === 'vimeo')   return VID ? `https://vimeo.com/${VID}#t=${Math.floor(s/60)}m${s%60}s` : '#';
   if (PLATFORM === 'youtube') return VID ? `https://www.youtube.com/watch?v=${VID}&t=${s}s` : '#';
-  return (M.url || '#');   // generic: open the original platform page
+  return (M.url || '#');
 }
 function ts(v, cls){ const t = sec(v); if (t == null) return ''; return `<a class="ts ${cls||''}" data-t="${t}" href="${link(t)}" target="_blank" rel="noopener">${fmt(t)}</a>`; }
 const cell = v => ts(v) || '<span></span>';
-/* inline [mm:ss] / [h:mm:ss] in any text => timecode link */
 function rich(text){
   return esc(text).replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\s*[-–~]\s*(?:\d{1,2}:)?\d{1,2}:\d{2})?\]/g, (m, a) => ts(a, 'inline'))
                   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
+const plain = s => String(s||'').replace(/\[(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\s*[-–~]\s*(?:\d{1,2}:)?\d{1,2}:\d{2})?\]/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 const num = n => n == null ? '—' : n >= 1e8 ? (n/1e8).toFixed(1).replace(/\.0$/,'')+' 亿' : n >= 1e4 ? (n/1e4).toFixed(1).replace(/\.0$/,'')+' 万' : String(n);
-/* if every item has the same speaker, say it once in the section note instead of on every card */
 const soleSpeaker = arr => { const s = [...new Set((arr||[]).map(x=>x.speaker).filter(Boolean))]; return s.length === 1 && (arr||[]).every(x=>x.speaker) ? s[0] : null; };
 function sourceLabel(src){
   if (!src) return '';
@@ -309,152 +473,326 @@ function sourceLabel(src){
   if ((m = src.match(/^substack:([^/]+)/))) return `${m[1].replace(/^www\./,'')} 发布的播客转写`;
   if ((m = src.match(/^yt-dlp:([\w-]+):(manual|auto)/))) return `YouTube ${m[2]==='auto'?'自动':'人工'}字幕（${m[1]}）`;
   if (src.startsWith('transcript-api')) return 'YouTube 字幕';
+  if (src.startsWith('browser:')) return 'YouTube 自带文字记录';
   if (src.startsWith('local:')) return '用户提供的字幕文件';
   return src;
 }
+const TITLE = G.title_zh || M.title || '访谈精读';
+const F = G.framework || [];
+const TR = D.transcript || [];
+const hasEn = TR.some(r => r.en && r.zh);
 
-/* ---------- hero */
-const main = $('#main'); let html = '';
-const d = M.upload_date ? `${M.upload_date.slice(0,4)}-${M.upload_date.slice(4,6)}-${M.upload_date.slice(6,8)}` : '';
-const guests = (G.guests||[]).map(g => `${esc(g.name)}${g.role? '，'+esc(g.role):''}`).join('；');
-const meta = [M.channel && esc(M.channel), d, DUR && fmt(DUR),
-  M.view_count!=null && `${num(M.view_count)}次观看`, M.like_count!=null && `${num(M.like_count)}赞`,
-  M.comment_count!=null && `${num(M.comment_count)} 条评论`].filter(Boolean);
-html += `<header class="hero"><div class="kicker">访谈精读${M.channel? ' · '+esc(M.channel):''}</div>
-  <h1>${esc(G.title_zh || M.title)}</h1>
-  ${G.title_zh && M.title ? `<div class="orig">${esc(M.title)}</div>`:''}
-  <div class="metaline">${meta.map(x=>`<span>${x}</span>`).join('')}</div>
-  ${guests || G.host ? `<div class="people">${guests? '嘉宾：'+guests:''}${guests && G.host? '　':''}${G.host? '主持：'+esc(G.host):''}</div>`:''}
-  ${G.one_liner? `<p class="oneliner">${rich(G.one_liner)}</p>`:''}
-  ${(G.keywords||[]).length? `<div class="kw">${G.keywords.map(esc).join('、')}</div>`:''}
-  <div class="readbar">
-    <button id="readAll" class="rd" type="button" title="朗读全文（覆盖报告各栏目）">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-      <span class="lbl">朗读全文</span>
-    </button>
-    <select id="rdLang">${(G.quotes||[]).some(q=>q.en)||(D.transcript||[]).some(r=>r.en)?'<option value="bi">中英双语</option>':''}<option value="zh" selected>中文</option>${(G.quotes||[]).some(q=>q.en)?'<option value="en">English</option>':''}</select>
-    <select id="rdRate"><option value="0.85">0.85×</option><option value="0.95" selected>1.0×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
-    <select id="rdSrc" title="朗读音源"><option value="native" selected>浏览器</option><option value="edge" hidden>微软语音</option><option value="doubao" hidden>豆包</option></select>
-    <span class="tip">双击正文可从该处起读</span>
-  </div>
-</header>`;
+/* ---------- top bar */
+const upDate = M.upload_date ? `${M.upload_date.slice(0,4)}-${M.upload_date.slice(4,6)}-${M.upload_date.slice(6,8)}` : '';
+$('#tbTitle').textContent = TITLE; $('#tbTitle').title = M.title || '';
+$('#tbMeta').textContent = [upDate, M.channel, DUR && fmt(DUR)].filter(Boolean).join(' · ');
+$('#tbTags').innerHTML = (G.keywords||[]).slice(0,6).map(k=>`<span class="tag">${esc(k)}</span>`).join('');
+$('#tbOrig').href = M.url || link(0);
+$('#tbMd').href = M.md_name || 'report.md'; $('#tbMd').title = '下载 Markdown 版（' + (M.md_name || 'report.md') + '）';
 
-const secs = [];
-function section(id, title, desc, body){ if (!body) return; secs.push([id,title]);
-  html += `<section id="${id}"><h2>${title}</h2>${desc? `<p class="desc">${desc}</p>`:''}${body}</section>`; }
+/* =====================================================================
+   LEFT — 总结拓展 modules
+   ===================================================================== */
+const IC = {
+  mindmap:'<rect x="2" y="10" width="5" height="4" rx="1"/><rect x="17" y="3.5" width="5" height="4" rx="1"/><rect x="17" y="10" width="5" height="4" rx="1"/><rect x="17" y="16.5" width="5" height="4" rx="1"/><path d="M7 12h4M11 12c1.5 0 1.5-6.5 4-6.5h2M11 12h6M11 12c1.5 0 1.5 6.5 4 6.5h2"/>',
+  brief:'<path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h7"/>',
+  framework:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v3M6 14v3M11 5h9M11 12h9M11 19h6"/>',
+  viewpoints:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  quotes:'<path d="M5 8h5v4c0 3-1.5 5-4.5 6M14 8h5v4c0 3-1.5 5-4.5 6"/>',
+  conflicts:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  hotspots:'<path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1-3.8 2.2-4.8 0 2 1 3.3 2.3 3.3 0-3.3-1.2-5.5 1-9z"/>',
+  comments:'<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  resources:'<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/>'
+};
+const MODS = [
+  {id:'mindmap',    name:'思维导图', c:'#1f9d6b', bg:'#eaf7f1', n: F.length},
+  {id:'brief',      name:'精华速览', c:'#7c4ddb', bg:'#f3eefd', n: (G.tldr||[]).length},
+  {id:'framework',  name:'内容结构', c:'#d1407a', bg:'#fcedf3', n: F.length},
+  {id:'viewpoints', name:'主要观点', c:'#3a6fd8', bg:'#ecf2fd', n: (G.viewpoints||[]).length},
+  {id:'quotes',     name:'金句',     c:'#c98613', bg:'#fdf5e6', n: (G.quotes||[]).length},
+  {id:'conflicts',  name:'观点冲突', c:'#c2412d', bg:'#fcefec', n: (G.conflicts||[]).length},
+  {id:'hotspots',   name:'讨论热点', c:'#e0602b', bg:'#fdf0e9', n: (G.hotspots||[]).length},
+  {id:'comments',   name:'评论区',   c:'#1f8fa8', bg:'#e8f6f9', n: (G.comment_insights||[]).length},
+  {id:'resources',  name:'资源术语', c:'#5b6472', bg:'#f0f1f3', n: (G.resources||[]).length + (G.glossary||[]).length}
+];
+const MODC = {}; MODS.forEach(m => MODC[m.id] = m);
+const P = {};   // module id -> panel html
+const head = (title, desc) => `<div class="mh"><h2>${title}</h2>${desc? `<span class="desc">${desc}</span>`:''}</div>`;
 const rows = (items, key='text') => `<ul class="clean">${items.map(x=>`<li>${cell(x.t)}<div>${rich(x[key])}</div></li>`).join('')}</ul>`;
 
-/* ---------- conclusion + value */
-if ((G.tldr||[]).length || G.value){
-  let b = '';
+/* 思维导图 */
+if (F.length || (G.tldr||[]).length){
+  P.mindmap = `<div class="mm-bar"><div class="seg" id="mmSeg"><button data-v="map" class="on" type="button">思维导图</button><button data-v="outline" type="button">文字大纲</button></div>
+      <span class="grow"></span><button class="txtbtn" id="mmFoldAll" type="button">全部收起</button><button class="txtbtn" id="mmCopy" type="button">复制大纲</button></div>
+    <div class="mm-wrap" id="mmWrap"><svg id="mmSvg" xmlns="http://www.w3.org/2000/svg"><g id="mmG"></g></svg>
+      <div class="mm-note">点节点跳到对应段落 · 拖动画布平移 · ⌘/Ctrl + 滚轮缩放</div>
+      <div class="mm-tools">
+        <button id="mmOut" type="button" title="缩小"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4 4"/></svg></button>
+        <span class="mm-zoom" id="mmZoom">100%</span>
+        <button id="mmIn" type="button" title="放大"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M16 16l4 4"/></svg></button>
+        <button id="mmFit" type="button" title="适应画布"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button id="mmFs" type="button" title="全屏"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button>
+        <span class="sep"></span>
+        <button id="mmSvgDl" type="button" title="导出 SVG">SVG</button>
+        <button id="mmPngDl" type="button" title="导出 PNG">PNG</button>
+      </div></div>
+    <div class="outline" id="mmOutline" hidden></div>`;
+}
+/* 精华速览 */
+if ((G.tldr||[]).length || G.value || G.one_liner){
   const V = G.value || {};
+  let b = head('精华速览', '');
+  if (G.one_liner) b += `<p class="oneliner">${rich(G.one_liner)}</p>`;
   if (V.score != null || V.why){
     const sc = Number(V.score||0);
     b += `<div class="value"><div class="score"><b>${sc? sc.toFixed(1):'—'}</b><span>/ 5</span><small>值得看的程度</small></div><div>
       ${(V.for_whom||[]).length? `<div class="who"><em>适合：</em>${V.for_whom.map(esc).join('；')}</div>`:''}
-      ${V.why? `<div>${rich(V.why)}</div>`:''}
-    </div></div>`;
+      ${V.why? `<div>${rich(V.why)}</div>`:''}</div></div>`;
   }
   if ((G.tldr||[]).length) b += `<h3 class="sub">要点</h3>${rows(G.tldr)}`;
   if ((V.takeaways||[]).length) b += `<h3 class="sub">可以直接拿去用的</h3>${rows(V.takeaways)}`;
   if (V.caveats) b += `<div class="caveat"><em>读之前需要知道</em>${rich(V.caveats)}</div>`;
-  section('summary','结论', '', b);
+  P.brief = b;
 }
-
-/* ---------- framework */
-if ((G.framework||[]).length){
-  const F = G.framework;
-  const b = `<div class="tl">${F.map(f=>`<div class="node"><h3>${ts(f.start)}<span>${esc(f.title)}</span>${f.end!=null? `<span class="range">至 ${fmt(sec(f.end))}</span>`:''}</h3>
-    ${f.summary? `<p>${rich(f.summary)}</p>`:''}
-    ${(f.points||[]).length? `<ul>${f.points.map(p=>`<li>${cell(p.t)}<span>${rich(p.text)}</span></li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
-  section('framework','内容结构', `按视频顺序分成 ${F.length} 段。`, b);
+/* 内容结构 */
+if (F.length || (M.chapters||[]).length){
+  let b = '';
+  if (F.length){
+    b += head('内容结构', `按视频顺序分成 ${F.length} 段`);
+    b += `<div class="tl">${F.map((f,i)=>`<div class="node" id="framework-${i}"><h3>${ts(f.start)}<span>${esc(f.title)}</span>${f.end!=null? `<span class="range">至 ${fmt(sec(f.end))}</span>`:''}</h3>
+      ${f.summary? `<p>${rich(f.summary)}</p>`:''}
+      ${(f.points||[]).length? `<ul>${f.points.map(p=>`<li>${cell(p.t)}<span>${rich(p.text)}</span></li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
+  }
+  if ((M.chapters||[]).length){
+    b += `<h3 class="sub">视频自带章节</h3>` + M.chapters.map(x=>`<div class="chap">${ts(x.start)}<span>${esc(x.title)}</span></div>`).join('');
+  }
+  P.framework = b;
 }
-
-/* ---------- viewpoints */
+/* 主要观点 */
 if ((G.viewpoints||[]).length){
   const one = soleSpeaker(G.viewpoints);
-  const b = `<div class="vp">${G.viewpoints.map(v=>`<div class="vcard">
+  P.viewpoints = head('主要观点', one? `以下都是 ${esc(one)} 的观点`:'') + `<div class="vp">${G.viewpoints.map((v,i)=>`<div class="vcard" id="viewpoints-${i}">
     ${!one && v.speaker? `<div class="speaker">${esc(v.speaker)}</div>`:''}
     <h3><span>${esc(v.title)}</span>${ts(v.t)}</h3>
     <p>${rich(v.detail||'')}</p>${v.evidence? `<div class="ev">依据：${rich(v.evidence)}</div>`:''}</div>`).join('')}</div>`;
-  section('viewpoints','主要观点', one? `以下都是 ${esc(one)} 的观点。`:'', b);
 }
-
-/* ---------- quotes */
+/* 金句 */
 if ((G.quotes||[]).length){
   const one = soleSpeaker(G.quotes);
-  const b = `<div class="quotes">${G.quotes.map(q=>`<blockquote><div class="zh">${esc(q.zh)}</div>${q.en? `<div class="en">${esc(q.en)}</div>`:''}
+  P.quotes = head('金句', `${one? esc(one)+' 的原话，':''}英文与字幕逐句核对过`) + `<div class="quotes">${G.quotes.map((q,i)=>`<blockquote id="quotes-${i}"><div class="zh">${esc(q.zh)}</div>${q.en? `<div class="en">${esc(q.en)}</div>`:''}
     ${q.why? `<div class="why">${rich(q.why)}</div>`:''}<footer>${ts(q.t)}${!one && q.speaker? `<span>${esc(q.speaker)}</span>`:''}</footer></blockquote>`).join('')}</div>`;
-  section('quotes','金句', `${one? esc(one)+' 的原话，':''}英文与字幕逐句核对过。`, b);
 }
-
-/* ---------- conflicts */
+/* 观点冲突 */
 if ((G.conflicts||[]).length){
   const C = G.conflicts;
   const inner = C.filter(c=>/隐含|矛盾/.test(c.type||'')).length;
-  const sideHtml = (s) => s ? `<div class="${'side'}"><b>${esc(s.who||'')} ${ts(s.t,'inline')}</b>${rich(s.claim||'')}</div>` : '<div></div>';
-  const b = C.map(c=>`<div class="cf"><h3>${esc(c.topic)}${c.type? `<span class="ctype">${esc(c.type)}</span>`:''}</h3>
-    <div class="vs">${sideHtml(c.a).replace('class="side"','class="side-a"')}<div class="vsx"></div>${sideHtml(c.b).replace('class="side"','class="side-b"')}</div>
-    ${c.analysis? `<div class="an"><em>怎么看</em>${rich(c.analysis)}</div>`:''}</div>`).join('');
-  section('conflicts','观点冲突', `共 ${C.length} 组${inner? `，其中 ${inner} 组是嘉宾自己说法之间的张力`:''}。`, b);
+  const side = (s, cls) => s ? `<div class="${cls}"><b>${esc(s.who||'')} ${ts(s.t,'inline')}</b>${rich(s.claim||'')}</div>` : '<div></div>';
+  P.conflicts = head('观点冲突', `共 ${C.length} 组${inner? `，其中 ${inner} 组是嘉宾自己说法之间的张力`:''}`) + `<div>${C.map((c,i)=>`<div class="cf" id="conflicts-${i}"><h3>${esc(c.topic)}${c.type? `<span class="ctype">${esc(c.type)}</span>`:''}</h3>
+    <div class="vs">${side(c.a,'side-a')}<div class="vsx"></div>${side(c.b,'side-b')}</div>
+    ${c.analysis? `<div class="an"><em>怎么看</em>${rich(c.analysis)}</div>`:''}</div>`).join('')}</div>`;
 }
-
-/* ---------- hotspots */
-if ((G.hotspots||[]).length){
+/* 讨论热点 (+ heat curve) */
+if ((G.hotspots||[]).length || (S.heatmap||[]).length){
   const srcName = {heatmap:'回看高峰', comments:'评论提到', content:'内容判断'};
-  const b = G.hotspots.map(h=>{
-    const v = Math.round(Math.min(1, Math.max(0, Number(h.heat||0)))*100);
-    const srcs = [].concat(h.source||[]).map(s=>srcName[s]||esc(s)).join(' + ');
-    return `<div class="hs"><div class="meter"><b>${v}</b><div class="bar"><i style="width:${v}%"></i></div><small>热度</small></div>
-      <h3>${ts(h.t)}<span>${esc(h.title)}</span>${h.end? `<span class="range">至 ${fmt(sec(h.end))}</span>`:''}${srcs? `<span class="src">${srcs}</span>`:''}</h3>
-      <p>${rich(h.why||'')}</p>
-      <div>${h.supplement? `<div class="sup"><em>补充</em>${rich(h.supplement)}</div>`:''}
-      ${(h.comments||[]).length? `<div class="cmts">${h.comments.map(c=>`<div class="cmt">${esc(c.text_zh||c.text)}<em>${c.likes? num(c.likes)+' 赞':''}</em></div>`).join('')}</div>`:''}</div></div>`;
-  }).join('');
   const basis = [ (S.heatmap||[]).length && '重复观看曲线', S.timestamp_mentions && `评论里的 ${S.timestamp_mentions} 处时间戳` ].filter(Boolean).join('和');
-  section('hotspots','讨论热点', basis? `根据${basis}找出观众最在意的片段。热度以全片最高点为 100。`:'', b);
+  P.hotspots = head('讨论热点', basis? `根据${basis}找出观众最在意的片段，热度以全片最高点为 100`:'')
+    + `<div class="heatbox heat"><div id="heatSvg"></div><div class="legend"><span><i style="background:#c9c4bd"></i>重复观看</span><span><i style="background:var(--ink);height:6px;width:6px;border-radius:50%;vertical-align:1px"></i>评论里提到的时间</span><span><i style="background:var(--accent)"></i>讨论热点</span></div></div>`
+    + (G.hotspots||[]).map((h,i)=>{
+      const v = Math.round(Math.min(1, Math.max(0, Number(h.heat||0)))*100);
+      const srcs = [].concat(h.source||[]).map(s=>srcName[s]||esc(s)).join(' + ');
+      return `<div class="hs" id="hotspots-${i}"><div class="meter"><b>${v}</b><div class="bar"><i style="width:${v}%"></i></div><small>热度 #${i+1}</small></div>
+        <h3>${ts(h.t)}<span>${esc(h.title)}</span>${h.end? `<span class="range">至 ${fmt(sec(h.end))}</span>`:''}${srcs? `<span class="src">${srcs}</span>`:''}</h3>
+        <p>${rich(h.why||'')}</p>
+        <div>${h.supplement? `<div class="sup"><em>补充</em>${rich(h.supplement)}</div>`:''}
+        ${(h.comments||[]).length? `<div class="cmts">${h.comments.map(c=>`<div class="cmt">${esc(c.text_zh||c.text)}<em>${c.likes? num(c.likes)+' 赞':''}</em></div>`).join('')}</div>`:''}</div></div>`;
+    }).join('');
 }
-
-/* ---------- comment insights */
+/* 评论区 */
 if ((G.comment_insights||[]).length){
-  const b = `<div class="ci">${G.comment_insights.map(c=>`<div><h3><span>${esc(c.theme)}</span>${c.stance? `<span class="stance">${esc(c.stance)}</span>`:''}</h3>
+  P.comments = head('评论区', S.comments_analyzed? `从 ${S.comments_analyzed} 条热门评论里归纳${M.comment_count? `（总共 ${num(M.comment_count)} 条）`:''}`:'')
+    + `<div class="ci">${G.comment_insights.map((c,i)=>`<div id="comments-${i}"><h3><span>${esc(c.theme)}</span>${c.stance? `<span class="stance">${esc(c.stance)}</span>`:''}</h3>
     <p>${rich(c.summary||'')}</p><div class="meta">${ts(c.t)}${c.likes? `<span>代表评论 ${num(c.likes)} 赞</span>`:''}</div></div>`).join('')}</div>`;
-  section('comments','评论区', S.comments_analyzed? `从 ${S.comments_analyzed} 条热门评论里归纳${M.comment_count? `（总共 ${num(M.comment_count)} 条）`:''}。`:'', b);
+}
+/* 资源术语 */
+if ((G.resources||[]).length || (G.glossary||[]).length){
+  let b = head('提到的书、资源与术语', '');
+  if ((G.resources||[]).length) b += `<h3 class="sub">书和资源</h3><ul class="clean res">${G.resources.map((r,i)=>`<li id="resources-${i}">${cell(r.t)}<div><b>${esc(r.name)}</b>${r.note? `<span class="note">，${rich(r.note)}</span>`:''}</div></li>`).join('')}</ul>`;
+  if ((G.glossary||[]).length) b += `<h3 class="sub">术语与更正</h3><ul class="clean res">${G.glossary.map(g=>`<li><span class="tip" style="padding-top:3px">术语</span><div><b>${esc(g.term)}</b>：${esc(g.zh||'')}${g.note? `<span class="note">。${rich(g.note)}</span>`:''}</div></li>`).join('')}</ul>`;
+  P.resources = b;
 }
 
-/* ---------- resources */
-if ((G.resources||[]).length){
-  const b = `<ul class="clean res">${G.resources.map(r=>`<li>${cell(r.t)}<div><b>${esc(r.name)}</b>${r.note? `<span class="note">，${rich(r.note)}</span>`:''}</div></li>`).join('')}</ul>`;
-  section('resources','提到的书和资源', '', b);
+/* cards: drag to reorder (persisted), first card opens by default */
+const avail = MODS.filter(m => P[m.id]);
+const saved = store.get('ytd-mod-order', null);
+let order = avail.map(m => m.id);
+if (Array.isArray(saved)){ const keep = saved.filter(id => P[id]); order = keep.concat(order.filter(id => !keep.includes(id))); }
+const modsEl = $('#mods'), body = $('#modBody');
+body.innerHTML = avail.map(m => `<div class="mpanel mp-${m.id}${m.id==='mindmap'?' full':''}" data-m="${m.id}">${P[m.id]}</div>`).join('');
+function drawCards(){
+  modsEl.innerHTML = order.map(id => { const m = MODC[id];
+    return `<div class="mod" draggable="true" data-m="${id}" style="color:${m.c};background:${m.bg}" title="点击查看 · 拖动调整顺序">
+      <svg class="ico" viewBox="0 0 24 24">${IC[id]}</svg><span>${m.name}</span>${m.n? `<i class="n">${m.n}</i>`:''}</div>`; }).join('');
+  const cur = body.querySelector('.mpanel.on'); if (cur) mark(cur.dataset.m);
 }
-if ((G.glossary||[]).length){
-  const b = `<ul class="clean res">${G.glossary.map(g=>`<li><span class="tip" style="padding-top:3px">术语</span><div><b>${esc(g.term)}</b>：${esc(g.zh||'')}${g.note? `<span class="note">。${rich(g.note)}</span>`:''}</div></li>`).join('')}</ul>`;
-  section('glossary','术语与更正', '', b);
+function mark(id){ $$('.mod', modsEl).forEach(c => c.classList.toggle('on', c.dataset.m === id)); }
+let mmInit = false;
+function openModule(id){
+  const p = body.querySelector(`.mpanel[data-m="${id}"]`); if (!p) return null;
+  $$('.mpanel', body).forEach(x => x.classList.toggle('on', x === p)); mark(id);
+  if (id === 'mindmap'){ if (!mmInit){ mmInit = true; window.__mmRender && window.__mmRender(true); } else window.__mmFitIfNeeded && window.__mmFitIfNeeded(); }
+  body.scrollTop = 0;
+  return p;
 }
+let dragId = null;
+modsEl.addEventListener('click', e => { const c = e.target.closest('.mod'); if (c) openModule(c.dataset.m); });
+modsEl.addEventListener('dragstart', e => { const c = e.target.closest('.mod'); if (!c) return; dragId = c.dataset.m; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', dragId); }catch(_){} });
+modsEl.addEventListener('dragend', () => { dragId = null; $$('.mod', modsEl).forEach(c => c.classList.remove('dragging','over')); });
+modsEl.addEventListener('dragover', e => { const c = e.target.closest('.mod'); if (!c || !dragId) return; e.preventDefault(); $$('.mod.over', modsEl).forEach(x => x !== c && x.classList.remove('over')); if (c.dataset.m !== dragId) c.classList.add('over'); });
+modsEl.addEventListener('drop', e => { const c = e.target.closest('.mod'); if (!c || !dragId) return; e.preventDefault();
+  const to = c.dataset.m; if (to === dragId) return;
+  order = order.filter(x => x !== dragId); order.splice(order.indexOf(to), 0, dragId);
+  store.set('ytd-mod-order', order); drawCards(); });
+drawCards();
+if (order.length) openModule(order[0]); else { $('#lp').style.display = 'none'; $('#split').style.display = 'none'; }
 
-/* ---------- transcript */
-const TR = D.transcript || [];
-if (TR.length){
-  const hasEn = TR.some(r=>r.en);
-  const b = `<div class="tr-tools"><input id="q" placeholder="搜索译稿或英文原文">${hasEn? '<button id="bi">显示英文</button>':''}<button id="follow" class="on">跟随播放</button></div>
-    <div class="tr" id="tr">${TR.map((r,i)=>`<div class="row" data-i="${i}" data-t="${sec(r.t)}">${cell(r.t)}<div>${r.speaker? `<span class="spk">${esc(r.speaker)}</span>`:''}<span class="zh">${esc(r.zh||r.en||'')}</span>${r.en&&r.zh? `<div class="en">${esc(r.en)}</div>`:''}</div></div>`).join('')}</div>`;
-  section('transcript','全文译稿', `${TR.length} 段，播放时会自动滚到当前位置。`, b);
-}
+/* left panel fold + splitter */
+const app = $('#app');
+function setFold(f){ app.classList.toggle('fold', f); store.set('ytd-lp-fold', f); setTimeout(()=>{ window.__fwClamp && window.__fwClamp(); window.__mmFitIfNeeded && window.__mmFitIfNeeded(); }, 30); }
+$('#lpFold').addEventListener('click', () => setFold(true));
+$('#lpOpen').addEventListener('click', () => setFold(false));
+if (store.get('ytd-lp-fold', false)) app.classList.add('fold');
+(function(){
+  const sp = $('#split'), lp = $('#lp'); const w0 = store.get('ytd-lp-w', null);
+  if (w0) document.documentElement.style.setProperty('--lpw', w0 + 'px');
+  sp.addEventListener('pointerdown', e => {
+    e.preventDefault(); sp.setPointerCapture(e.pointerId); document.body.classList.add('sp-drag');
+    const x0 = e.clientX, wStart = lp.getBoundingClientRect().width;
+    const mv = ev => { const w = Math.max(360, Math.min(760, wStart + ev.clientX - x0, window.innerWidth - 420));
+      document.documentElement.style.setProperty('--lpw', w + 'px'); };
+    const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up);
+      document.body.classList.remove('sp-drag'); store.set('ytd-lp-w', Math.round(lp.getBoundingClientRect().width));
+      window.__mmFitIfNeeded && window.__mmFitIfNeeded(); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
+  });
+})();
 
+/* =====================================================================
+   RIGHT — 详解: hero + chapters (framework → YouTube chapters → single) with transcript rows
+   ===================================================================== */
+const main = $('#main');
+const guests = (G.guests||[]).map(g => `${esc(g.name)}${g.role? '，'+esc(g.role):''}`).join('；');
+const metaBits = [M.channel && esc(M.channel), upDate, DUR && fmt(DUR),
+  M.view_count!=null && `${num(M.view_count)}次观看`, M.like_count!=null && `${num(M.like_count)}赞`,
+  M.comment_count!=null && `${num(M.comment_count)} 条评论`].filter(Boolean);
+let html = `<header class="hero"><div class="kicker">访谈精读 · 详解${M.channel? ' · '+esc(M.channel):''}</div>
+  <h1>${esc(TITLE)}</h1>
+  ${G.title_zh && M.title ? `<div class="orig">${esc(M.title)}</div>`:''}
+  <div class="metaline">${metaBits.map(x=>`<span>${x}</span>`).join('')}</div>
+  ${guests || G.host ? `<div class="people">${guests? '嘉宾：'+guests:''}${guests && G.host? '　':''}${G.host? '主持：'+esc(G.host):''}</div>`:''}
+  ${G.one_liner? `<p class="lead">${rich(G.one_liner)}</p>`:''}
+</header>`;
+
+let CH = F.map(f => ({title: f.title, start: sec(f.start), end: sec(f.end), summary: f.summary, points: f.points || []}));
+if (!CH.length && (M.chapters||[]).length) CH = M.chapters.map(c => ({title: c.title, start: sec(c.start), end: sec(c.end), points: []}));
+if (!CH.length) CH = [{title: TR.length? '全文译稿' : '内容', start: 0, points: []}];
+CH.sort((a,b) => (a.start||0) - (b.start||0));
+
+/* anchors: which digest items fall inside each transcript row → badge on that row */
+const BD = [];
+const addB = (arr, type, label, getT) => (arr||[]).forEach((x,i) => { const t = sec(getT(x)); if (t != null) BD.push({t, type, i, label}); });
+addB(G.quotes, 'quotes', '金句', x => x.t);
+addB(G.viewpoints, 'viewpoints', '观点', x => x.t);
+addB(G.hotspots, 'hotspots', '热点', x => x.t);
+(G.conflicts||[]).forEach((c,i) => ['a','b'].forEach(s => { const t = c[s] && sec(c[s].t); if (t != null) BD.push({t, type:'conflicts', i, label:'冲突'}); }));
+addB(G.resources, 'resources', '资源', x => x.t);
+const rowT = TR.map(r => sec(r.t) || 0);
+function badgesFor(i){
+  const a = rowT[i], b = i + 1 < rowT.length ? rowT[i+1] : Infinity;
+  const seen = new Set();
+  return BD.filter(x => x.t >= a && x.t < b && !seen.has(x.type + x.i) && seen.add(x.type + x.i))
+    .map(x => { const m = MODC[x.type]; return `<button class="bdg" type="button" data-go="${x.type}:${x.i}" style="color:${m.c};background:${m.bg}" title="在左侧「${m.name}」中查看">${x.label}</button>`; }).join('');
+}
+const rowHtml = i => { const r = TR[i];
+  const bd = badgesFor(i);
+  return `<div class="row" data-i="${i}" data-t="${rowT[i]}">${cell(r.t)}<div class="txt">${r.speaker? `<span class="spk">${esc(r.speaker)}</span>`:''}<span class="zh${r.en&&r.zh?' has-en':''}">${esc(r.zh||r.en||'')}</span>${bd? `<span class="bdgs">${bd}</span>`:''}${r.en&&r.zh? `<div class="en">${esc(r.en)}</div>`:''}</div></div>`; };
+let ri = 0;
+CH.forEach((c, k) => {
+  const nextStart = k + 1 < CH.length ? (CH[k+1].start || 0) : Infinity;
+  html += `<section class="chap-sec" id="ch-${k}" data-t="${c.start||0}"><h2><span class="no">${String(k+1).padStart(2,'0')}</span><span>${esc(c.title)}</span>${ts(c.start||0)}${c.end!=null? `<span class="range">至 ${fmt(c.end)}</span>`:''}</h2>`;
+  if (c.summary) html += `<p class="chap-sum">${rich(c.summary)}</p>`;
+  if (TR.length){
+    let body = '';
+    while (ri < TR.length && rowT[ri] < nextStart) body += rowHtml(ri++);
+    html += body;
+  } else if (c.points.length){
+    html += `<ul class="clean">${c.points.map(p=>`<li>${cell(p.t)}<div>${rich(p.text)}</div></li>`).join('')}</ul>`;
+  }
+  html += `</section>`;
+});
 const src = sourceLabel(M.subtitle_source);
 const snap = M.snapshot_date || D.generated_at;
-html += `<footer class="foot"><a href="${esc(M.url||link(0))}" target="_blank" rel="noopener">原视频</a>${src? '　字幕：'+esc(src):''}${snap? '　数据截至 '+esc(snap):''}　由 youtube-interview-digest 生成　<span class="build" title="本版可离线单文件分享：双击打开即用浏览器原生朗读，无需本地服务；联网+本地服务时用微软晓晓 Neural 语音。时间戳按「分/秒」读，双击正文从该处起读">朗读修正 r5 · 离线可用</span></footer>`;
+html += `<footer class="foot"><a href="${esc(M.url||link(0))}" target="_blank" rel="noopener">原视频</a>${src? '　字幕：'+esc(src):''}${snap? '　数据截至 '+esc(snap):''}${TR.length? `　共 ${TR.length} 段译稿`:''}　由 youtube-interview-digest 生成　<span class="build" title="AI好记式左右布局：左侧模块卡片可拖动排序，右侧按章节组织的详解，视频浮窗可拖动 / 缩放 / 收起；离线单文件可用">布局 r6 · 可拖动视频</span></footer>`;
 main.innerHTML = html;
 
-/* ---------- toc & chapters */
-$('#toc').insertAdjacentHTML('beforeend', secs.map(([id,t])=>`<a href="#${id}">${t}</a>`).join(''));
-if ((M.chapters||[]).length){ const c=$('#chapters'); c.style.display='';
-  c.insertAdjacentHTML('beforeend', M.chapters.map(x=>`<div class="chap">${ts(x.start)}<span>${esc(x.title)}</span></div>`).join('')); }
-
-/* ---------- heat svg */
+/* mode tabs: 中文 / 双语 / 原文 */
 (function(){
+  const seg = $('#modeSeg');
+  const modes = [['zh','中文精读']].concat(hasEn ? [['bi','中英对照'],['en','英文原文']] : []);
+  if (modes.length < 2){ seg.style.display = 'none'; }
+  seg.innerHTML = modes.map(([v,l]) => `<button type="button" data-v="${v}">${l}</button>`).join('');
+  const set = v => { main.classList.remove('mode-zh','mode-bi','mode-en'); main.classList.add('mode-' + v);
+    $$('button', seg).forEach(b => b.classList.toggle('on', b.dataset.v === v)); store.set('ytd-mode', v); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.v); });
+  const m0 = store.get('ytd-mode', 'zh'); set(modes.some(m => m[0] === m0) ? m0 : 'zh');
+  const rl = $('#rdLang');
+  rl.innerHTML = ((G.quotes||[]).some(q=>q.en) || hasEn ? '<option value="bi">中英双语</option>' : '') + '<option value="zh" selected>中文</option>' + ((G.quotes||[]).some(q=>q.en) || hasEn ? '<option value="en">English</option>' : '');
+  if (!TR.length){ $('#q').style.display = 'none'; $('#follow').style.display = 'none'; }
+})();
+
+/* badge → open that module and flash the item */
+function focusItem(type, i){
+  if (app.classList.contains('fold')) setFold(false);
+  const p = openModule(type); if (!p) return;
+  const el = document.getElementById(type + '-' + i); if (!el) return;
+  setTimeout(() => { el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 30);
+}
+main.addEventListener('click', e => { const b = e.target.closest('.bdg'); if (!b) return; e.preventDefault(); const [t, i] = b.dataset.go.split(':'); focusItem(t, i); });
+
+/* scroll the article to the paragraph at time t */
+const rsc = $('#rscroll');
+const trRows = $$('#main .row');
+const chSecs = $$('#main .chap-sec');
+let userScrollAt = 0;
+function offsetIn(el){ return el.getBoundingClientRect().top - rsc.getBoundingClientRect().top + rsc.scrollTop; }
+function rowAt(t){ let k = -1; for (let i=0;i<trRows.length;i++){ if (parseFloat(trRows[i].dataset.t) <= t + 0.5) k = i; else break; } return k < 0 ? trRows[0] : trRows[k]; }
+function secAt(t){ let k = 0; for (let i=0;i<chSecs.length;i++){ if (parseFloat(chSecs[i].dataset.t) <= t + 0.5) k = i; } return chSecs[k]; }
+function scrollArticleTo(t, flash){
+  const el = trRows.length ? rowAt(t) : secAt(t); if (!el) return;
+  if (el.classList.contains('hide')){ const q = $('#q'); if (q && q.value){ q.value = ''; q.dispatchEvent(new Event('input')); } }
+  rsc.scrollTo({top: Math.max(0, offsetIn(el) - 90), behavior: 'smooth'});
+  if (flash){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+window.__scrollArticleTo = scrollArticleTo;
+
+/* reading progress + chapter nav */
+function curChapter(){ const y = rsc.scrollTop + 120; let k = 0; chSecs.forEach((s,i) => { if (offsetIn(s) <= y) k = i; }); return k; }
+function updProg(){
+  const max = rsc.scrollHeight - rsc.clientHeight; const p = max > 0 ? Math.round(rsc.scrollTop / max * 100) : 100;
+  $('#pct').textContent = p + '%'; $('#pbar').style.width = p + '%';
+  const k = curChapter(); $('#chIdx').textContent = (k+1) + ' / ' + chSecs.length;
+  $('#chPrev').disabled = k <= 0; $('#chNext').disabled = k >= chSecs.length - 1;
+}
+rsc.addEventListener('scroll', updProg, {passive:true});
+['wheel','touchmove','keydown'].forEach(ev => rsc.addEventListener(ev, () => { userScrollAt = Date.now(); }, {passive:true}));
+$('#chPrev').addEventListener('click', () => { const k = curChapter(); if (k > 0) rsc.scrollTo({top: offsetIn(chSecs[k-1]) - 6, behavior:'smooth'}); });
+$('#chNext').addEventListener('click', () => { const k = curChapter(); if (k < chSecs.length-1) rsc.scrollTo({top: offsetIn(chSecs[k+1]) - 6, behavior:'smooth'}); });
+updProg();
+
+/* ---------- heat svg (inside 讨论热点) */
+(function(){
+  const box = $('#heatSvg'); if (!box) return;
   const H = S.heatmap || [], W = 400, HH = 84, total = DUR || (H.length? H[H.length-1].end : 0);
-  if (!total){ $('#heatPanel').style.display='none'; return; }
+  if (!total){ box.parentNode.style.display='none'; return; }
   const x = t => (t/total)*W;
   let svg = `<svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none" id="heat">`;
   if (H.length){
@@ -470,56 +808,278 @@ if ((M.chapters||[]).length){ const c=$('#chapters'); c.style.display='';
     svg += `<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${HH-16}" stroke="#b3261e" stroke-width="1"/><text x="${Math.min(W-8,x(t)+3)}" y="9" font-size="9" fill="#b3261e" font-family="ui-monospace,Menlo,monospace">${i+1}</text>`; });
   svg += `<line id="cursor" x1="0" x2="0" y1="0" y2="${HH-16}" stroke="#1c1b1a" stroke-width="1" opacity="0"/>`;
   svg += `<text x="0" y="${HH}" font-size="9" fill="#8c8782" font-family="ui-monospace,Menlo,monospace">00:00</text><text x="${W}" y="${HH}" font-size="9" fill="#8c8782" text-anchor="end" font-family="ui-monospace,Menlo,monospace">${fmt(total)}</text></svg>`;
-  $('#heatSvg').innerHTML = svg;
-  $('#heat').addEventListener('click', e=>{ const r=e.currentTarget.getBoundingClientRect(); jump(((e.clientX-r.left)/r.width)*total); });
+  box.innerHTML = svg;
+  $('#heat').addEventListener('click', e=>{ const r=e.currentTarget.getBoundingClientRect(); const t = ((e.clientX-r.left)/r.width)*total; scrollArticleTo(t, true); jump(t); });
   window.__heatCursor = t => { const c=$('#cursor'); if(c){ c.setAttribute('x1',x(t)); c.setAttribute('x2',x(t)); c.setAttribute('opacity','.7'); } };
 })();
 
-/* ---------- player */
+/* =====================================================================
+   MIND MAP — horizontal tree (root → framework sections → points), pan / zoom / fold / export
+   ===================================================================== */
+(function(){
+  const svg = $('#mmSvg'); if (!svg) return;
+  const g = $('#mmG'), wrap = $('#mmWrap');
+  const FF = getComputedStyle(document.body).fontFamily;
+  const F0 = '600 15px ' + FF, F1 = '600 13.5px ' + FF, F2 = '13px ' + FF, LH0 = 21, LH1 = 19, LH2 = 18;
+  const COLORS = ['#2f9e74','#e0732c','#3b6fd8','#c4417a','#8a5cd6','#c99a14','#1f97a8','#d14b3a'];
+  const cv = document.createElement('canvas').getContext('2d');
+  const tw = (s, f) => { cv.font = f; return cv.measureText(s).width; };
+  function wrapTxt(s, maxW, f, maxL){
+    const out = []; let line = '';
+    const tokens = String(s).match(/[A-Za-z0-9][A-Za-z0-9'’.\-_/%+]*\s*|\s+|./g) || [];
+    for (const tk of tokens){
+      if (tw(line + tk, f) <= maxW || !line){ line += tk; continue; }
+      out.push(line.trim()); line = tk.trimStart();
+      if (out.length === maxL) break;
+    }
+    if (out.length < maxL && line.trim()) out.push(line.trim());
+    else if (out.length === maxL && line.trim()){
+      let last = out[maxL-1]; while (last && tw(last + '…', f) > maxW) last = last.slice(0, -1); out[maxL-1] = last + '…';
+    }
+    return out.length ? out : [''];
+  }
+  const tree = { label: plain(TITLE), t: 0, kids: [] };
+  if (F.length) F.forEach(f => tree.kids.push({ label: plain(f.title), t: sec(f.start), kids: (f.points||[]).map(p => ({label: plain(p.text), t: sec(p.t)})) }));
+  else (G.tldr||[]).forEach(x => tree.kids.push({ label: plain(x.text), t: sec(x.t), kids: [] }));
+  const folded = new Set(store.get('ytd-mm-fold-' + (VID||''), []));
+  let view = {x: 20, y: 20, k: 1}, W = 0, H = 0;
+
+  function render(fit){
+    const rl = wrapTxt(tree.label, 168, F0, 3);
+    const rw = Math.max(...rl.map(l => tw(l, F0))) + 32, rh = rl.length * LH0 + 18;
+    const L1 = tree.kids.map((k, i) => { const ls = wrapTxt(k.label, 172, F1, 2);
+      return Object.assign(k, { i, ls, w: Math.max(...ls.map(l => tw(l, F1))) + 26, h: ls.length * LH1 + 12, c: COLORS[i % COLORS.length] }); });
+    const L1X = 16 + rw + 56, L1W = Math.max(0, ...L1.map(k => k.w)), LX = L1X + L1W + 70;
+    let y = 16, maxLeaf = 0;
+    L1.forEach(k => {
+      const open = k.kids.length && !folded.has(k.i);
+      if (open){
+        k.kids.forEach(c => { c.ls = wrapTxt(c.label, 250, F2, 3); c.w = Math.max(...c.ls.map(l => tw(l, F2))); c.h = c.ls.length * LH2 + 10; c.y = y; y += c.h + 6; maxLeaf = Math.max(maxLeaf, c.w); });
+        const top = k.kids[0].y, bot = k.kids[k.kids.length-1].y + k.kids[k.kids.length-1].h;
+        k.cy = (top + bot) / 2; if (bot - top < k.h){ y += k.h - (bot - top); }
+      } else { k.cy = y + k.h / 2; y += k.h + 6; }
+      k.open = open; y += 14;
+    });
+    const rootCy = L1.length ? (L1[0].cy + L1[L1.length-1].cy) / 2 : rh / 2 + 16;
+    W = (maxLeaf ? LX + maxLeaf + 70 : L1X + L1W + 40); H = Math.max(y, rootCy + rh / 2 + 16);
+    let s = '';
+    // root
+    s += `<g class="mm-n mm-root" data-t="0"><rect x="16" y="${rootCy - rh/2}" width="${rw}" height="${rh}" rx="10" fill="#1c1b1a"/>` +
+      rl.map((l, j) => `<text x="${16 + rw/2}" y="${rootCy - rh/2 + 9 + LH0*(j+1) - 5}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${esc(l)}</text>`).join('') + `</g>`;
+    L1.forEach(k => {
+      s += `<path d="M${16+rw} ${rootCy} C${16+rw+30} ${rootCy}, ${L1X-30} ${k.cy}, ${L1X} ${k.cy}" fill="none" stroke="${k.c}" stroke-width="2" opacity=".85"/>`;
+      s += `<g class="mm-n" data-t="${k.t}" data-tip="${esc(k.label)}"><title>${esc(k.label)}${k.t!=null? ' · ' + fmt(k.t):''}</title><rect x="${L1X}" y="${k.cy - k.h/2}" width="${k.w}" height="${k.h}" rx="8" fill="${k.c}14" stroke="${k.c}" stroke-width="1.3"/>` +
+        k.ls.map((l, j) => `<text class="mm-lt" x="${L1X + 13}" y="${k.cy - k.h/2 + 6 + LH1*(j+1) - 4}" font-size="13.5" font-weight="600" fill="#1c1b1a">${esc(l)}</text>`).join('') + `</g>`;
+      if (k.kids.length){
+        const tx = L1X + k.w + 11;
+        s += `<g class="mm-tog" data-tog="${k.i}"><title>${k.open? '收起' : '展开'}（${k.kids.length} 个要点）</title><circle cx="${tx}" cy="${k.cy}" r="8" fill="#fff" stroke="${k.c}" stroke-width="1.3"/>` +
+          (k.open ? `<path d="M${tx-3.5} ${k.cy}h7" stroke="${k.c}" stroke-width="1.6"/>` : `<text x="${tx}" y="${k.cy + 3.5}" text-anchor="middle" font-size="10" font-weight="600" fill="${k.c}">${k.kids.length}</text>`) + `</g>`;
+      }
+      if (!k.open) return;
+      const sx = L1X + k.w + 19;
+      k.kids.forEach(c => {
+        const uy = c.y + c.h - 3;
+        s += `<path d="M${sx} ${k.cy} C${sx+28} ${k.cy}, ${LX-30} ${uy}, ${LX} ${uy} L${LX + c.w + 8} ${uy}" fill="none" stroke="${k.c}" stroke-width="1.5" opacity=".75"/>`;
+        s += `<g class="mm-n" data-t="${c.t}"><title>${esc(c.label)}${c.t!=null? ' · ' + fmt(c.t):''}</title><rect x="${LX}" y="${c.y}" width="${c.w + 8}" height="${c.h - 3}" fill="transparent"/>` +
+          c.ls.map((l, j) => `<text class="mm-lt" x="${LX + 4}" y="${c.y + LH2*(j+1) - 3}" font-size="13" fill="#2b2926">${esc(l)}</text>`).join('') + `</g>`;
+        if (c.t != null) s += `<text class="mm-ts" data-t="${c.t}" x="${LX + c.w + 14}" y="${uy - 3}" font-size="11" fill="#8c8782" font-family="ui-monospace,Menlo,monospace">${fmt(c.t)}</text>`;
+      });
+    });
+    g.innerHTML = s;
+    if (fit) fitView(true); else apply();
+    outline();
+  }
+  function apply(){ g.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); const z = $('#mmZoom'); if (z) z.textContent = Math.round(view.k * 100) + '%'; }
+  function fitView(initial){
+    const cw = wrap.clientWidth, ch = wrap.clientHeight; if (!cw || !ch) return;
+    let k = Math.min((cw - 30) / W, (ch - 50) / H, 1.15);
+    if (initial) k = Math.max(k, Math.min(0.72, (cw - 30) / W));   // keep text readable on first open
+    view.k = k; view.x = Math.max(10, (cw - W * k) / 2); view.y = H * k < ch - 40 ? (ch - 40 - H * k) / 2 : 12; apply();
+  }
+  function zoomAt(f, cx, cy){
+    const k = Math.max(0.25, Math.min(3, view.k * f)); const r = k / view.k;
+    view.x = cx - (cx - view.x) * r; view.y = cy - (cy - view.y) * r; view.k = k; apply();
+  }
+  window.__mmRender = render;
+  let lastSize = '';
+  window.__mmFitIfNeeded = () => { const s = wrap.clientWidth + 'x' + wrap.clientHeight; if (s !== lastSize && wrap.clientWidth){ lastSize = s; fitView(false); } };
+  // pan (drag) + click detection
+  let pan = null;
+  svg.addEventListener('pointerdown', e => { if (e.button !== 0) return; pan = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false}; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => { if (!pan) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!pan.moved && Math.hypot(dx, dy) > 4){ pan.moved = true; svg.classList.add('panning'); }
+    if (pan.moved){ view.x = pan.vx + dx; view.y = pan.vy + dy; apply(); } });
+  svg.addEventListener('pointerup', e => {
+    const p = pan; pan = null; svg.classList.remove('panning'); if (!p || p.moved) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const tog = hit && hit.closest('.mm-tog');
+    if (tog){ const i = +tog.dataset.tog; folded.has(i) ? folded.delete(i) : folded.add(i); store.set('ytd-mm-fold-' + (VID||''), [...folded]); render(false); return; }
+    const tsn = hit && hit.closest('.mm-ts');
+    if (tsn){ const t = parseFloat(tsn.dataset.t); scrollArticleTo(t, true); jump(t); return; }
+    const n = hit && hit.closest('.mm-n');
+    if (n && n.dataset.t !== 'null' && n.dataset.t !== 'undefined'){
+      const t = parseFloat(n.dataset.t); $$('.mm-n.cur', g).forEach(x => x.classList.remove('cur')); n.classList.add('cur');
+      scrollArticleTo(t, true); seekIfReady(t);
+    }
+  });
+  svg.addEventListener('wheel', e => { e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+    else { view.x -= e.deltaX; view.y -= e.deltaY; apply(); } }, {passive:false});
+  const cc = () => [wrap.clientWidth / 2, wrap.clientHeight / 2];
+  $('#mmIn').addEventListener('click', () => zoomAt(1.2, ...cc()));
+  $('#mmOut').addEventListener('click', () => zoomAt(1/1.2, ...cc()));
+  $('#mmFit').addEventListener('click', () => fitView(false));
+  $('#mmFs').addEventListener('click', () => { if (!document.fullscreenElement) (wrap.requestFullscreen || wrap.webkitRequestFullscreen || function(){}).call(wrap); else document.exitFullscreen(); });
+  document.addEventListener('fullscreenchange', () => setTimeout(() => fitView(false), 60));
+  window.addEventListener('resize', () => window.__mmFitIfNeeded());
+  $('#mmFoldAll').addEventListener('click', e => {
+    const allFolded = tree.kids.every((k, i) => !k.kids.length || folded.has(i));
+    folded.clear(); if (!allFolded) tree.kids.forEach((k, i) => k.kids.length && folded.add(i));
+    e.target.textContent = allFolded ? '全部收起' : '全部展开';
+    store.set('ytd-mm-fold-' + (VID||''), [...folded]); render(true);
+  });
+  // tabs: 思维导图 / 文字大纲
+  $('#mmSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    $$('#mmSeg button').forEach(x => x.classList.toggle('on', x === b));
+    const map = b.dataset.v === 'map'; wrap.hidden = !map; $('#mmOutline').hidden = map; $('#mmFoldAll').hidden = !map;
+    $('.mp-mindmap').classList.toggle('full', map);
+    if (map) setTimeout(() => fitView(false), 20); });
+  function outline(){
+    const o = $('#mmOutline'); if (!o || o.dataset.done) return; o.dataset.done = '1';
+    o.innerHTML = F.length ? F.map((f, i) => `<div class="o1"><h3><span class="no">${String(i+1).padStart(2,'0')}</span>${ts(f.start)}<span>${esc(f.title)}</span></h3>
+      ${f.summary? `<p>${rich(f.summary)}</p>`:''}${(f.points||[]).length? `<ul>${f.points.map(p => `<li>${cell(p.t)}<span>${rich(p.text)}</span></li>`).join('')}</ul>`:''}</div>`).join('')
+      : rows(G.tldr || []);
+  }
+  function mdOutline(){
+    const L = ['# ' + plain(TITLE), ''];
+    if (F.length) F.forEach(f => { L.push(`## ${fmt(sec(f.start)||0)} ${plain(f.title)}`); if (f.summary) L.push(plain(f.summary)); (f.points||[]).forEach(p => L.push(`- ${p.t!=null? '['+fmt(sec(p.t))+'] ':''}${plain(p.text)}`)); L.push(''); });
+    else (G.tldr||[]).forEach(x => L.push(`- [${fmt(sec(x.t)||0)}] ${plain(x.text)}`));
+    return L.join('\n');
+  }
+  $('#mmCopy').addEventListener('click', e => { const b = e.target; const txt = mdOutline();
+    const done = () => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制大纲', 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(()=>{});
+    else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(_){} ta.remove(); } });
+  // export
+  function exportSvg(){
+    const pad = 24; const clone = g.cloneNode(true); clone.removeAttribute('transform'); clone.setAttribute('transform', `translate(${pad},${pad})`);
+    $$('.mm-n.cur', clone).forEach(x => x.classList.remove('cur'));
+    const w = Math.ceil(W + pad*2), h = Math.ceil(H + pad*2);
+    return { w, h, text: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}</style><rect width="100%" height="100%" fill="#fff"/>${clone.outerHTML}</svg>` };
+  }
+  const fname = ext => (plain(TITLE).replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60) || 'mindmap') + '-思维导图.' + ext;
+  function dl(href, name){ const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $('#mmSvgDl').addEventListener('click', () => { const s = exportSvg(); const u = URL.createObjectURL(new Blob([s.text], {type:'image/svg+xml'})); dl(u, fname('svg')); setTimeout(() => URL.revokeObjectURL(u), 3000); });
+  $('#mmPngDl').addEventListener('click', () => { const s = exportSvg(); const img = new Image(); const sc = 2;
+    img.onload = () => { const c = document.createElement('canvas'); c.width = s.w * sc; c.height = s.h * sc; const x = c.getContext('2d'); x.scale(sc, sc); x.drawImage(img, 0, 0); dl(c.toDataURL('image/png'), fname('png')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.text); });
+  // highlight the current section while playing
+  window.__mmCursor = t => { let best = null; $$('.mm-n', g).forEach(n => { const v = parseFloat(n.dataset.t); if (!isNaN(v) && v <= t && (!best || v >= parseFloat(best.dataset.t))) best = n; });
+    if (best && !best.classList.contains('cur')){ $$('.mm-n.cur', g).forEach(x => x.classList.remove('cur')); best.classList.add('cur'); } };
+  if (mmInit) render(true);
+})();
+
+/* =====================================================================
+   PLAYER (unchanged behaviour) — lives in the floating window
+   ===================================================================== */
 let player = null, ready = false, broken = false, lastSeek = 0;
 const IS_FILE = location.protocol === 'file:';
 $('#openyt').href = link(0);
+$('#openytMain').href = link(0);
 if (M.thumbnail) $('#fallback').style.backgroundImage = `url("${M.thumbnail}")`;
 function fbSet(msg, note){
   const m=$('#fbmsg'), tip=$('#fbtip');
   if (m) m.textContent = msg;
   if (tip && note != null) tip.textContent = note;
 }
+/* Every external-play entry points at the same, always-current timestamp.
+   A real <a target="_blank"> is used instead of window.open so the preview
+   panel (which may block popups) still opens YouTube reliably. */
+function syncOpenLinks(t){
+  const u = link(t == null ? lastSeek : t);
+  const o=$('#openyt'); if (o) o.href = u;
+  const a=$('#openytMain'); if (a) a.href = u;
+}
+function openExternal(t){
+  syncOpenLinks(t == null ? lastSeek : t);
+  const a = $('#openytMain');
+  if (a) a.click();
+  else window.open(link(t == null ? lastSeek : t), '_blank', 'noopener');
+}
+window.__openExternal = openExternal;
 function showFallback(e){
+  const isErr = e && typeof e === 'object' && e.data != null;
+  const code = isErr ? e.data : null;
+  // A late generic timeout must not replace a concrete player error (101/150).
+  if (broken && !isErr && typeof window.__ytErr === 'number'){ syncOpenLinks(); return; }
   broken = true;
-  const code = e && e.data != null ? e.data : null;
-  window.__ytErr = code != null ? code : (e||'timeout');
-  if (code === 101) fbSet('作者关闭了内嵌播放', '该视频不允许站外嵌入。点上方按钮或任意时间码，会在新标签页打开原视频并跳到对应位置。');
-  else if (code === 150) fbSet('视频无法在页面内播放', '可能是作者关闭了内嵌，或当前网络受限。点时间码会在新标签页打开原视频并跳到对应位置。');
-  else fbSet('在页面内播放', '本地文件打开时浏览器禁止内嵌。点时间码会在新标签页打开原视频并跳到对应位置；或用下方「复制预览命令」在本页直接播放。');
-  const o=$('#openyt'); if (o) o.href = link(lastSeek);
-  const f=$('#fallback'); if (f) f.style.display = 'block'; const y=$('#yt'); if (y) y.style.visibility='hidden';
-  const c=$('#clean'); if (c) c.classList.remove('on');
-  const tg=$('#cleanToggle'); if (tg) tg.style.display = 'none';
+  window.__ytErr = code != null ? code : (e || 'timeout');
+  if (code === 101)
+    fbSet('作者关闭了内嵌播放', '该视频不允许站外嵌入。点画面上的播放键，或点任意时间码，会在新标签页打开原视频并跳到对应位置。');
+  else if (code === 150)
+    fbSet('页内播放被 YouTube 拦截（错误 150）', '预览窗口未登录 YouTube，被反机器人验证挡下。点画面上的播放键或任意时间码，会在新标签页打开原视频并跳到对应位置；想在本页播放，请用已登录 YouTube 的 Chrome 打开本地预览链接。');
+  else if (IS_FILE)
+    fbSet('在 YouTube 播放', '本地文件打开时浏览器禁止内嵌。点画面上的播放键，或点任意时间码，会在新标签页打开原视频。');
+  else
+    fbSet('在 YouTube 播放', '播放器未就绪或页内嵌入被拦截。点画面上的播放键，或点任意时间码，会在新标签页打开原视频并跳到对应位置。');
+  syncOpenLinks();
+  const f=$('#fallback'); if (f) f.style.display = 'block';
+  const y=$('#yt'); if (y) y.style.visibility='hidden';
+  const c=$('#clean'); if (c){ c.classList.remove('on'); c.style.display='none'; c.style.pointerEvents='none'; }
+  const cb=$('#cbar'); if (cb) cb.style.display='none';
+  const tg=$('#cleanToggle'); if (tg) tg.style.display='none';
+  const sv=$('#fbserve');
+  /* On file:// keep the "本地预览（页内播放）" link installed above intact. */
+  if (sv && !(IS_FILE && M.preview_url)) sv.textContent = code === 150
+    ? 'YouTube 反机器人验证阻止了页内嵌入；点画面上的播放键到 YouTube 观看'
+    : '页内播放不可用；点画面上的播放键到 YouTube 观看';
+}
+function canSeek(){ return ready && !broken && player && player.seekTo; }
+function seekIfReady(t){
+  lastSeek = t;
+  syncOpenLinks(t);
+  if (!canSeek()) return false;
+  window.__fwShow && window.__fwShow();
+  player.seekTo(t, true); player.playVideo && player.playVideo(); return true;
 }
 function jump(t){
   lastSeek = t;
   document.querySelectorAll('a.ts.playing').forEach(a=>a.classList.remove('playing'));
-  if (ready && !broken && player && player.seekTo){
-    player.seekTo(t, true); player.playVideo && player.playVideo();
-    if (window.innerWidth <= 1020) $('.player').scrollIntoView({behavior:'smooth', block:'start'});
+  if (seekIfReady(t)){
+    if (window.innerWidth <= 900) $('#fwin').scrollIntoView({behavior:'smooth', block:'start'});
     return true;
   }
-  window.open(link(t), '_blank', 'noopener'); return false;
+  openExternal(t); return false;
 }
 document.addEventListener('click', e=>{
   const a = e.target.closest('a.ts'); if (!a) return;
-  e.preventDefault(); if (jump(parseFloat(a.dataset.t))) a.classList.add('playing');
+  const t = parseFloat(a.dataset.t);
+  if (!a.closest('#main')) scrollArticleTo(t, true);   // clicks in the left modules also move the 详解
+  if (canSeek()){
+    e.preventDefault();
+    document.querySelectorAll('a.ts.playing').forEach(x=>x.classList.remove('playing'));
+    if (seekIfReady(t)) a.classList.add('playing');
+  } else {
+    lastSeek = t; syncOpenLinks(t);
+    /* no preventDefault: let the native <a target="_blank"> open YouTube,
+       which works even when the preview panel blocks window.open */
+  }
 });
-/* poster interactions: click anywhere -> open on YouTube; copy the local-preview command */
 (function(){
   const f = $('#fallback');
   if (f){
-    f.addEventListener('click', ()=> window.open(link(lastSeek), '_blank', 'noopener'));
-    f.addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); window.open(link(lastSeek), '_blank', 'noopener'); } });
+    f.addEventListener('click', e=>{
+      if (e.target.closest('#openytMain') || e.target.closest('.fb-bar')) return;
+      openExternal();
+    });
+    f.addEventListener('keydown', e=>{
+      if (e.target.closest('#openytMain')) return;
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openExternal(); }
+    });
   }
   const bar = f && f.querySelector('.fb-bar');
-  if (bar) bar.addEventListener('click', e=> e.stopPropagation());   // don't double-open from the bar
+  if (bar) bar.addEventListener('click', e=> e.stopPropagation());
   const cp = $('#fbcopy');
   if (cp) cp.addEventListener('click', e=>{
     e.stopPropagation();
@@ -532,30 +1092,68 @@ document.addEventListener('click', e=>{
   });
   const sv = $('#fbserve'); if (sv && M.serve_cmd) sv.title = M.serve_cmd;
 })();
-// when the page is opened directly as a file, surface the auto-started localhost
-// preview so the video can still play in-page (YouTube blocks file:// embedding)
 (function(){
   if (!IS_FILE || !M.preview_url) return;
   const s = document.getElementById('fbserve');
   if (s){
-    s.innerHTML = '已启动本地预览（本页可播放）：<a class="fb-open" href="' + M.preview_url
+    s.innerHTML = '本地预览（页内播放）：<a class="fb-open" href="' + M.preview_url
                 + '" target="_blank" rel="noopener">' + M.preview_url + '</a>';
   }
 })();
+/* Auto-switch to the playable localhost preview — but only when the target page
+   really is this report. YouTube refuses to embed from file:// (error 153), so
+   jumping to http://127.0.0.1 enables in-page playback and timecode seek.
+   The old probe hit /tts/status with mode:'no-cors': ANY response, including the
+   335-byte 404 "Error response" page, fulfilled the promise and replaced the
+   whole report with that error page. Now we fetch report.html itself, require
+   HTTP 200 plus the embedded video id, and stay on the perfectly readable local
+   page if anything is off. ?stay=1 disables the jump entirely. */
+(function(){
+  const pv = M.preview_url; if (!pv || /[?&]stay=1/.test(location.search)) return;
+  let target; try { target = new URL(pv); } catch(e){ return; }
+  if (!IS_FILE && location.origin === target.origin) return;          // already on the preview server
+  if (PLATFORM !== 'youtube' && PLATFORM !== 'bilibili') return;
+  fbSet('正在检查本地预览…', '确认报告页可访问后会自动切换，视频即可在页内播放；否则保持当前页面。');
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const timer = setTimeout(() => ctl && ctl.abort(), 3500);
+  const q = pv.includes('?') ? '&' : '?';
+  fetch(pv + q + 'probe=' + Date.now(), {cache:'no-store', signal: ctl && ctl.signal})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(txt => {
+      clearTimeout(timer);
+      // A 404 "Error response" page is 335 bytes; a real report is >100 KB and
+      // embeds its own video id. Refuse to navigate on anything else.
+      if (txt.length < 20000 || !/<html/i.test(txt) || (M.id && txt.indexOf(M.id) < 0))
+        throw new Error('preview is not this report');
+      location.replace(pv + q + 'v=' + Date.now() + (location.hash || ''));
+    })
+    .catch(() => {
+      clearTimeout(timer);
+      fbSet('本地预览不可用，已保留本地报告', '报告内容可正常阅读；如需页内播放，点「复制预览命令」在终端启动本地服务后刷新，或点时间码到 YouTube 观看。');
+      const s = document.getElementById('fbserve');
+      if (s) s.textContent = '本地预览不可用（' + target.host + '），已保留本地报告';
+    });
+})();
 if (!VID){ showFallback(); }
 else if (PLATFORM === 'youtube'){
-  if (IS_FILE) showFallback();   // file:// can't embed — show the poster at once, no 12s black wait
+  if (IS_FILE) showFallback();
   window.onYouTubeIframeAPIReady = function(){
     player = new YT.Player('yt', { videoId: VID, playerVars: { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, origin: location.protocol.startsWith('http')? location.origin: undefined },
-      events: { onReady: ()=>{ ready = true; broken = false;
+      events: { onReady: ()=>{ ready = true; broken = false; window.__ytErr = null;
                   const f=$('#fallback'); if (f) f.style.display='none';
                   const y=$('#yt'); if (y) y.style.visibility='visible';
+                  const c=$('#clean'); if (c && !IS_FILE){ c.style.display=''; c.style.pointerEvents=''; }
+                  const cb=$('#cbar'); if (cb && !IS_FILE) cb.style.display='';
+                  const tg=$('#cleanToggle'); if (tg && !IS_FILE) tg.style.display='';
+                  window.__cleanReflect && window.__cleanReflect();
+                  window.__cleanPoster && window.__cleanPoster('播放');
+                  clearTimeout(window.__cleanWait);
                   if (window.__cleanPending){ window.__cleanPending = false; window.__cleanPlay && window.__cleanPlay(); } },
                 onStateChange: e=>{ window.__cleanState && window.__cleanState(e.data); },
                 onError: showFallback } });
   };
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = ()=>showFallback(); document.head.appendChild(s);
-  if (!IS_FILE) setTimeout(()=>{ if (!ready) showFallback(); }, 12000);
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = ()=>showFallback('script'); document.head.appendChild(s);
+  if (!IS_FILE) setTimeout(()=>{ if (!ready && !broken) showFallback('timeout'); }, 12000);
 }
 else if (PLATFORM === 'bilibili'){
   const f = document.createElement('iframe'); f.id = 'yt'; f.allow = 'autoplay; fullscreen; encrypted-media';
@@ -564,8 +1162,6 @@ else if (PLATFORM === 'bilibili'){
   const old = $('#yt'); if (old && old.parentNode) old.parentNode.replaceChild(f, old);
   player = f;
   let btime = 0, bstate = -1;
-  // Bilibili external player postMessage protocol: it emits {event, value} and
-  // accepts {command, value}; see https://player.bilibili.com/player.html
   window.addEventListener('message', function(ev){
     const d = ev.data; if (!d || typeof d !== 'object') return;
     if (d.event === 'playing'){ bstate = 1; ready = true; }
@@ -581,16 +1177,11 @@ else if (PLATFORM === 'bilibili'){
   f.getCurrentTime = ()=> btime;
   f.getDuration = ()=> DUR || 0;
   f.getPlayerState = ()=> bstate;
-  if (!IS_FILE) setTimeout(()=>{ if (!ready) showFallback(); }, 12000);
+  if (!IS_FILE) setTimeout(()=>{ if (!ready && !broken) showFallback('timeout'); }, 12000);
 }
-else { showFallback(); }   // generic / vimeo: no in-page player; timecode links open the original
+else { showFallback(); }
 
-/* ---------- clean (no-distraction) surface ----------
-   Cross-origin YouTube chrome (title bar, channel row, "more videos", end-screen
-   suggestions, share/watch-later, watermark) can't be styled away with CSS. We keep an
-   always-on, transparent-while-playing SHIELD above the iframe: it swallows pointer
-   events so YouTube never even gets a hover (and never shows its own chrome); while
-   paused/ended the shield becomes an opaque poster cover. Our minimal controls are in #cbar. */
+/* ---------- clean (no-distraction) surface */
 (function(){
   const clean = $('#clean'), img = $('#cleanImg'), msg = $('#cleanMsg'), tg = $('#cleanToggle');
   const cbar = $('#cbar'), pfill = $('#cpfill'), ptrack = $('#cprog'), ctime = $('#ctime');
@@ -601,7 +1192,6 @@ else { showFallback(); }   // generic / vimeo: no in-page player; timecode links
     img.src = 'https://i.ytimg.com/vi/' + VID + '/maxresdefault.jpg';
     img.onerror = ()=>{ img.onerror = null; img.src = M.thumbnail || ('https://i.ytimg.com/vi/' + VID + '/hqdefault.jpg'); };
   }
-
   function reflect(){
     if (tg){ tg.textContent = enabled ? '无干扰 ✓' : '原画面'; tg.classList.toggle('on', enabled); }
     clean.style.visibility = enabled ? 'visible' : 'hidden';
@@ -609,13 +1199,22 @@ else { showFallback(); }   // generic / vimeo: no in-page player; timecode links
     if (cbar) cbar.style.display = enabled ? '' : 'none';
   }
   function opaque(text){ if (!enabled || broken) return; if (msg && text) msg.textContent = text; clean.classList.add('on'); }
-  function veil(){ clean.classList.remove('on'); }                 // transparent shield while playing
-  function play(){                                                  // click on the shield → toggle play/pause
-    if (!ready || broken || !player){ window.__cleanPending = true; return; }
+  function veil(){ clean.classList.remove('on'); }
+  function play(){
+    if (broken){ openExternal(); return; }
+    if (!ready || !player){
+      /* Never leave the user with a dead-looking play button: give immediate
+         feedback and surface the reliable external-play layer if the player
+         does not come up (YouTube often rejects embeds with error 150). */
+      if (msg) msg.textContent = '正在连接播放器…';
+      window.__cleanPending = true;
+      clearTimeout(window.__cleanWait);
+      window.__cleanWait = setTimeout(()=>{ if (!ready && !broken) showFallback('timeout'); }, 2500);
+      return;
+    }
     if (player.getPlayerState && player.getPlayerState() === 1) player.pauseVideo();
     else player.playVideo();
   }
-
   clean.addEventListener('click', play);
   clean.addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); play(); } });
   if (ptrack) ptrack.addEventListener('click', e=>{
@@ -639,15 +1238,15 @@ else { showFallback(); }   // generic / vimeo: no in-page player; timecode links
     if (!enabled) veil();
     else if (ready && !broken && player && player.getPlayerState && player.getPlayerState() !== 1) opaque('继续播放');
   });
-
   window.__cleanPlay = play;
+  window.__cleanReflect = reflect;
+  window.__cleanPoster = opaque;
   window.__cleanState = function(st){
     if (!enabled || broken){ return; }
-    if (st === 1) veil();                          // PLAYING  → transparent shield (still blocks hover chrome)
-    else if (st === 2) opaque('已暂停 · 点击继续');  // PAUSED   → opaque poster cover
-    else if (st === 0) opaque('播放结束 · 点击重播');// ENDED    → opaque poster cover
+    if (st === 1) veil();
+    else if (st === 2) opaque('已暂停 · 点击继续');
+    else if (st === 0) opaque('播放结束 · 点击重播');
   };
-  // progress ticker for our own clean control bar
   setInterval(()=>{
     if (!enabled || !(ready && !broken && player && player.getCurrentTime)) return;
     const t = player.getCurrentTime() || 0;
@@ -656,20 +1255,80 @@ else { showFallback(); }   // generic / vimeo: no in-page player; timecode links
     if (ctime) ctime.textContent = fmt(t) + ' / ' + fmt(d);
   }, 500);
   reflect();
-  opaque('播放');   // clean poster first so YouTube's initial chrome never shows
+  opaque('播放');
 })();
 
-/* ---------- follow playback in transcript */
-const trRows = [...document.querySelectorAll('#tr .row')];
+/* =====================================================================
+   FLOATING VIDEO WINDOW — drag by the title bar, resize from the corner, S/M/L presets,
+   minimise to the bar (audio keeps playing), close / reopen from the top bar. Persisted.
+   ===================================================================== */
+(function(){
+  const win = $('#fwin'), bar = $('#fwBar'), grip = $('#fwGrip');
+  const SIZES = [320, 420, 600];
+  const st = Object.assign({w: 420, x: null, y: null, min: false, hidden: false}, store.get('ytd-fwin', {}));
+  const save = () => store.set('ytd-fwin', st);
+  const narrow = () => window.innerWidth <= 900;
+  function dock(){ const rp = $('#rp').getBoundingClientRect(); st.x = Math.round(rp.right - st.w - 22); st.y = Math.round(rp.top + 96); }
+  function clamp(){
+    if (narrow()) return;
+    if (st.x == null || st.y == null) dock();
+    const h = win.offsetHeight || 260;
+    st.w = Math.max(260, Math.min(st.w, window.innerWidth - 24));
+    st.x = Math.max(8 - st.w + 120, Math.min(st.x, window.innerWidth - 120));
+    st.y = Math.max(8, Math.min(st.y, window.innerHeight - 40));
+    win.style.width = st.w + 'px'; win.style.left = st.x + 'px'; win.style.top = st.y + 'px';
+    void h;
+  }
+  function reflect(){
+    win.classList.toggle('min', !!st.min); win.classList.toggle('hidden', !!st.hidden);
+    $('#vidToggle').classList.toggle('on', !st.hidden);
+    $('#fwMin').title = st.min ? '展开画面' : '收起画面（继续播放声音）';
+    $('#fwMin').innerHTML = st.min ? '<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>' : '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
+    clamp();
+  }
+  window.__fwClamp = clamp;
+  window.__fwShow = () => { if (st.hidden || st.min){ st.hidden = false; st.min = false; save(); reflect(); } };
+  // drag (pointer capture on the bar; iframe pointer-events off while dragging)
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button') || narrow()) return;
+    e.preventDefault(); bar.setPointerCapture(e.pointerId); document.body.classList.add('fw-drag');
+    const ox = e.clientX - st.x, oy = e.clientY - st.y;
+    const mv = ev => { st.x = ev.clientX - ox; st.y = ev.clientY - oy; clamp(); };
+    const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+      document.body.classList.remove('fw-drag'); save(); };
+    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('dblclick', e => { if (e.target.closest('button')) return; st.min = !st.min; save(); reflect(); });
+  // resize from the bottom-right corner (keeps 16:9)
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); document.body.classList.add('fw-drag');
+    const x0 = e.clientX, w0 = st.w;
+    const mv = ev => { st.w = Math.max(260, Math.min(960, w0 + ev.clientX - x0)); clamp(); };
+    const up = () => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); document.body.classList.remove('fw-drag'); save(); };
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up);
+  });
+  $('#fwSize').addEventListener('click', () => { const i = SIZES.findIndex(s => s >= st.w - 10); const nw = SIZES[(i + 1) % SIZES.length] || SIZES[0];
+    st.x += st.w - nw; st.w = nw; save(); reflect(); });
+  $('#fwDock').addEventListener('click', () => { dock(); save(); reflect(); });
+  $('#fwMin').addEventListener('click', () => { st.min = !st.min; save(); reflect(); });
+  $('#fwClose').addEventListener('click', () => { st.hidden = true; save(); reflect(); });
+  $('#vidToggle').addEventListener('click', () => { st.hidden = !st.hidden; if (!st.hidden) st.min = false; save(); reflect(); });
+  window.addEventListener('resize', clamp);
+  reflect();
+  requestAnimationFrame(clamp);
+})();
+
+/* ---------- follow playback in 详解 + mind map / heat cursor */
 let follow = true;
 setInterval(()=>{
-  if (!ready || broken || !player.getCurrentTime) return;
-  const t = player.getCurrentTime(); $('#nowTs').textContent = fmt(t); window.__heatCursor && window.__heatCursor(t);
-  if (!trRows.length || !follow) return;
-  let k = 0; for (let i=0;i<trRows.length;i++){ if (parseFloat(trRows[i].dataset.t) <= t) k = i; else break; }
-  const cur = document.querySelector('#tr .row.active');
-  if (cur !== trRows[k]){ cur && cur.classList.remove('active'); trRows[k].classList.add('active');
-    const box = $('#tr'); box.scrollTo({ top: trRows[k].offsetTop - box.offsetTop - 120, behavior: 'smooth' }); }
+  if (!ready || broken || !player || !player.getCurrentTime) return;
+  const t = player.getCurrentTime(); $('#nowTs').textContent = fmt(t) + (DUR? ' / ' + fmt(DUR) : '');
+  window.__heatCursor && window.__heatCursor(t); window.__mmCursor && window.__mmCursor(t);
+  if (!trRows.length) return;
+  const row = rowAt(t);
+  const cur = document.querySelector('#main .row.active');
+  if (cur !== row){ cur && cur.classList.remove('active'); row.classList.add('active');
+    if (follow && Date.now() - userScrollAt > 4000 && !row.classList.contains('hide')) rsc.scrollTo({ top: Math.max(0, offsetIn(row) - 120), behavior: 'smooth' }); }
 }, 800);
 const q = $('#q'); if (q) q.addEventListener('input', ()=>{
   const v = q.value.trim().toLowerCase();
@@ -679,30 +1338,40 @@ const q = $('#q'); if (q) q.addEventListener('input', ()=>{
     r.classList.toggle('hide', !hit);
     const hl = s => v ? esc(s).replace(new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'), m=>`<mark>${m}</mark>`) : esc(s);
     zh.innerHTML = hl(zh.dataset.o); if (en) en.innerHTML = hl(en.dataset.o); });
+  chSecs.forEach(s => { const any = !v || s.querySelector('.row:not(.hide)'); s.style.display = any ? '' : 'none'; });
+  updProg();
 });
-const bi = $('#bi'); if (bi) bi.addEventListener('click', ()=>{ const on = $('#tr').classList.toggle('bi'); bi.classList.toggle('on', on); bi.textContent = on? '隐藏英文':'显示英文'; });
-const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !follow; fo.classList.toggle('on', follow); });
+const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !follow; fo.classList.toggle('on', follow); if (follow) userScrollAt = 0; });
 
-/* ---------- read-aloud: full article (voice reading) */
+/* =====================================================================
+   READ-ALOUD — scope: right 详解 or the active left module; double-click any block to start there
+   ===================================================================== */
 (function(){
   const btn = document.getElementById('readAll');
   const langSel = document.getElementById('rdLang');
   const rateSel = document.getElementById('rdRate');
   const srcSel  = document.getElementById('rdSrc');
+  const scopeSel = document.getElementById('rdScope');
   if (!btn) return;
   const synth = window.speechSynthesis;
+  const rbar = btn.closest('.readbar');
+  function hint(cls, msg){
+    if (!rbar || rbar.parentNode.querySelector('.' + cls)) return;
+    const tip = document.createElement('div'); tip.className = 'hintbox ' + cls;
+    tip.innerHTML = msg + '<button class="x" type="button" title="关闭">×</button>';
+    tip.querySelector('.x').addEventListener('click', () => tip.remove());
+    rbar.parentNode.insertBefore(tip, rbar.nextSibling);
+  }
+  window.__rdHint = hint;
   if (!synth){
-    const bar = btn.closest('.readbar');
-    if (bar) bar.insertAdjacentHTML('beforeend', '<span class="tip" style="align-self:center">当前浏览器不支持语音朗读</span>');
-    [btn, langSel, rateSel, srcSel].forEach(el => el && el.remove());
+    rbar.insertAdjacentHTML('beforeend', '<span class="tip">当前浏览器不支持语音朗读</span>');
+    [btn, langSel, rateSel, srcSel, scopeSel].forEach(el => el && el.remove());
     return;
   }
-  /* shared audio lifecycle: edge/doubao HTMLAudioElement is NOT tracked by speechSynthesis */
-  let audio = null;                 // currently playing <audio> for edge/doubao
-  let edgeDead = false, doubaoDead = false;   // runtime source failure flags → degrade whole session, not per sentence
+  let audio = null;
+  let edgeDead = false, doubaoDead = false;
   function killAudio(){ if (audio){ try{ audio.pause(); audio.onended = null; audio.onerror = null; }catch(e){} audio = null; } }
-  function srcTip(name){ const bar = btn.closest('.readbar'); if (bar && !bar.querySelector('.tip')) bar.insertAdjacentHTML('beforeend', '<span class="tip" style="align-self:center">'+name+'暂不可用，已切换为浏览器朗读</span>'); }
-  /* ---- voice sources (browser native / 豆包 / 微软 Edge via local /tts proxy) ---- */
+  function srcTip(name){ if (rbar && !rbar.querySelector('.srcTip')) rbar.insertAdjacentHTML('beforeend', '<span class="tip srcTip">'+name+'暂不可用，已切换为浏览器朗读</span>'); }
   function makeNative(){
     return {
       name: 'native',
@@ -720,94 +1389,85 @@ const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !fo
       stop(){ try{ synth.cancel(); }catch(e){} }
     };
   }
-  function makeDoubao(){
+  function makeCloud(name, extra, onDead){
     return {
-      name: 'doubao',
+      name,
       speak(item, rate, ep){
         return fetch('/tts', { method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({ text: item.t, lang: item.lang, rate: rate }) })
+                    body: JSON.stringify(Object.assign({ text: item.t, lang: item.lang, rate: rate }, extra)) })
           .then(r => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
           .then(blob => new Promise(res => {
-            if (ep !== epoch){ res(); return; }       // read was restarted/stopped mid-fetch → discard, never spawn orphan audio (fix double-click overlap)
+            if (ep !== epoch){ res(); return; }   // restarted/stopped mid-fetch → discard (no overlapping audio)
             const a = new Audio(URL.createObjectURL(blob)); audio = a;
             const done = () => { try{ URL.revokeObjectURL(a.src); }catch(e){} if (audio === a) audio = null; res(); };
             a.onended = done; a.onerror = () => { done(); };
-            if (paused) return;                       // do not auto-play while paused; resume() will play it
+            if (paused) return;
             a.play().catch(() => { done(); });
           }))
-          .catch(() => { if (ep !== epoch) return; doubaoDead = true; srcTip('豆包'); return native.speak(item, rate); });
+          .catch(() => { if (ep !== epoch) return; onDead(); return fallbackFor(name).speak(item, rate, ep); });
       },
       pause(){ if (audio) try{ audio.pause(); }catch(e){} },
       resume(){ if (audio) audio.play().catch(()=>{}); },
       stop(){ killAudio(); }
     };
   }
-  function makeEdge(){
-    return {
-      name: 'edge',
-      speak(item, rate, ep){
-        return fetch('/tts', { method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({ source:'edge', text: item.t, lang: item.lang, rate: rate }) })
-          .then(r => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
-          .then(blob => new Promise(res => {
-            if (ep !== epoch){ res(); return; }       // read was restarted/stopped mid-fetch → discard, never spawn orphan audio (fix double-click overlap)
-            const a = new Audio(URL.createObjectURL(blob)); audio = a;
-            const done = () => { try{ URL.revokeObjectURL(a.src); }catch(e){} if (audio === a) audio = null; res(); };
-            a.onended = done; a.onerror = () => { done(); };
-            if (paused) return;                       // do not auto-play while paused; resume() will play it
-            a.play().catch(() => { done(); });
-          }))
-          .catch(() => { if (ep !== epoch) return; edgeDead = true; srcTip('微软语音'); return native.speak(item, rate); });  // 整段降级到浏览器原生，而非单句跳变
-      },
-      pause(){ if (audio) try{ audio.pause(); }catch(e){} },
-      resume(){ if (audio) audio.play().catch(()=>{}); },
-      stop(){ killAudio(); }
-    };
-  }
-  const native = makeNative(), doubao = makeDoubao(), edge = makeEdge();
-  let doubaoReady = false, edgeReady = false;
+  const native = makeNative();
+  const doubao = makeCloud('doubao', {}, () => { doubaoDead = true; srcTip('豆包'); });
+  const edge = makeCloud('edge', {source:'edge'}, () => { edgeDead = true; srcTip('微软语音'); if (systemReady && srcSel) srcSel.value = 'system'; });
+  const system = makeCloud('system', {source:'system'}, () => { systemDead = true; srcTip('本机语音'); });
+  let doubaoReady = false, edgeReady = false, systemReady = false, systemDead = false;
+  /* where a failed sentence goes: offline 本机语音 first (works inside sandboxed preview panes), then browser */
+  function fallbackFor(name){ return (name !== 'system' && systemReady && !systemDead) ? system : native; }
   function speaker(){
     const v = srcSel && srcSel.value;
     if (v === 'edge' && edgeReady && !edgeDead) return edge;
+    if (v === 'system' && systemReady && !systemDead) return system;
     if (v === 'doubao' && doubaoReady && !doubaoDead) return doubao;
+    if (v !== 'native' && systemReady && !systemDead) return system;
     return native;
+  }
+  const inFrame = (function(){ try { return window.self !== window.top; } catch(e){ return true; } })();
+  function frameHint(){
+    if (!inFrame) return;
+    hint('sandboxTtsTip', '⚠️ 预览面板中浏览器原生语音被沙箱拦截。请点「在新标签页打开」，或用本地服务链接打开（自动启用本机语音 / 微软语音）。'
+      + ' <button id="openTtsTab" type="button" style="margin-left:6px;cursor:pointer;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:12px;padding:1px 9px;font:inherit">在新标签页打开</button>');
+    const b = document.getElementById('openTtsTab'); if (b) b.addEventListener('click', () => window.open(location.href, '_blank'));
   }
   if (srcSel){
     const canUseTtsProxy = location.protocol !== 'file:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
-    function ttsHint(msg){
-      const bar = srcSel.closest('.readbar');
-      if (!bar || bar.querySelector('.ttsHint')) return;
-      const tip = document.createElement('div');
-      tip.className = 'ttsHint';
-      tip.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-bg);color:var(--accent);font-size:12px;line-height:1.6';
-      tip.innerHTML = msg;
-      bar.parentNode.insertBefore(tip, bar.nextSibling);
-    }
     if (!canUseTtsProxy){
-      // 离线 / 非本地服务：没有 /tts 代理可用，仅保留浏览器原生朗读（无需任何服务器）
-      ['edge','doubao'].forEach(v => { const o = srcSel.querySelector('option[value="'+v+'"]'); if (o) o.hidden = true; });
+      ['edge','doubao','system'].forEach(v => { const o = srcSel.querySelector('option[value="'+v+'"]'); if (o) o.hidden = true; });
       srcSel.title = '朗读音源（离线可用：浏览器原生）';
-      ttsHint('💡 <b>微软语音 / 豆包需经本机本地服务打开</b>才能启用。请用已装 edge-tts 的 Python 运行：'
-        + '<br><code>python3 serve_report.py --work &lt;报告目录&gt; --open</code><br>'
-        + '再打开它输出的 <b>http://127.0.0.1:端口/report.html</b>，即自动首选微软晓晓 Neural。');
+      frameHint();
+      if (!inFrame && !store.get('ytd-hint-tts', false)) hint('ttsHint', '💡 <b>微软语音 / 本机语音需经本机本地服务打开</b>才能启用：<code>python3 serve_report.py --work &lt;报告目录&gt; --open</code>，再打开输出的 <b>http://127.0.0.1:端口/report.html</b>。');
+      document.addEventListener('click', e => { if (e.target.closest('.ttsHint .x')) store.set('ytd-hint-tts', true); });
     } else {
+      const show = v => { const o = srcSel.querySelector('option[value="'+v+'"]'); if (o) o.hidden = false; };
       fetch('/tts/status', { cache:'no-store' }).then(r => r.json()).then(d => {
-        if (d && d.edge){
-          edgeReady = true; const o = srcSel.querySelector('option[value="edge"]'); if (o) o.hidden = false;
-          srcSel.title = '朗读音源（微软语音 · 晓晓 Neural，免费最自然）';
-          if (srcSel.value === 'native') srcSel.value = 'edge';   // 自动选用最自然的中文音色
-        } else {
-          const why = (d && d.edge_reason) ? ('<br>' + d.edge_reason.replace(/</g, '&lt;')) : '';
-          ttsHint('💡 <b>本地服务已连接，但微软语音未启用</b>：运行该服务的 Python 缺少 edge-tts。'
-            + ' 请在该 Python 下执行 <code>pip install edge-tts</code> 后重开服务。' + why);
+        if (d && d.system){ systemReady = true; show('system');
+          const sv = d.system_voices || {}; const o = srcSel.querySelector('option[value="system"]');
+          if (o && sv.zh) o.textContent = '本机语音（' + String(sv.zh).replace(/\s*\(.*$/, '') + '）'; }
+        if (d && d.edge){ edgeReady = true; show('edge');
+          if (d.edge_net === false){
+            const o = srcSel.querySelector('option[value="edge"]'); if (o) o.textContent = '微软语音（网络不可达）';
+            srcSel.title = '微软语音服务（speech.platform.bing.com）当前连不上，已改用' + (systemReady ? '本机语音' : '浏览器朗读');
+          } else srcSel.title = '朗读音源（微软语音 · 晓晓 Neural，免费最自然）';
         }
-        if (d && d.doubao){
-          doubaoReady = true; const o = srcSel.querySelector('option[value="doubao"]'); if (o) o.hidden = false;
-          if (!edgeReady) srcSel.title = '朗读音源（豆包可用）';
+        if (d && d.doubao){ doubaoReady = true; show('doubao'); }
+        // pick the most natural voice that is actually reachable
+        if (srcSel.value === 'native'){
+          if (edgeReady && d.edge_net !== false) srcSel.value = 'edge';
+          else if (systemReady) srcSel.value = 'system';
+          else if (doubaoReady) srcSel.value = 'doubao';
+        }
+        if (!edgeReady && !systemReady && !doubaoReady){
+          const why = (d && d.edge_reason) ? ('<br>' + d.edge_reason.replace(/</g, '&lt;')) : '';
+          hint('ttsHint', '💡 <b>本地服务已连接，但没有可用的云端 / 本机音源</b>：请在运行服务的 Python 下 <code>pip install edge-tts</code> 后重开服务。' + why);
+          frameHint();
         }
       }).catch(() => {
-        ttsHint('💡 <b>无法连接本地语音服务（/tts/status）</b>。请确认已用 <code>python3 serve_report.py</code> 启动服务，'
-          + '并通过它输出的 localhost 链接打开本报告。');
+        hint('ttsHint', '💡 <b>无法连接本地语音服务（/tts/status）</b>。请确认已用 <code>python3 serve_report.py</code> 启动服务，并通过它输出的 localhost 链接打开本报告。');
+        frameHint();
       });
     }
   }
@@ -832,38 +1492,30 @@ const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !fo
     return out.length ? out : [String(t).trim()].filter(Boolean);
   }
   function langOf(t){ return /[一-龥]/.test(t) ? 'zh-CN' : 'en-US'; }
-  /* ---- timecode reading fix (request F) ----
-     Chinese TTS reads "07:20" as "零七点二十"; the user wants "零七分二十秒".
-     We rewrite MM:SS / H:MM:SS to a spoken form before sending to any voice engine.
-     Leading fields are read digit-by-digit (so "07" stays "零七"), the seconds field
-     is read as a proper number ("20" → "二十"). English segments are left untouched. */
+  /* timecode reading fix: "07:20" → 「零七分二十秒」 (never 「零七点二十」) */
   const DIGIT = '零一二三四五六七八九';
   function digitsToCn(s){ return String(s).split('').map(c => DIGIT[+c] != null ? DIGIT[+c] : c).join(''); }
   function num2ToCn(n){ n = +n; if (n < 10) return DIGIT[n]; if (n < 20) return '十' + DIGIT[n % 10];
     const t = Math.floor(n / 10), o = n % 10; return DIGIT[t] + '十' + (o ? DIGIT[o] : ''); }
   function zhTimeFix(t){
-    /* ':' or the full-width '：' both mean minutes/seconds, never "点". */
     return String(t)
       .replace(/(\d{1,2})[:：](\d{2})[:：](\d{2})/g, (m, a, b, c) => digitsToCn(a) + '时' + digitsToCn(b) + '分' + num2ToCn(c) + '秒')
       .replace(/(\d{1,2})[:：](\d{2})/g, (m, a, b) => digitsToCn(a) + '分' + num2ToCn(b) + '秒');
   }
   const SEL = [
-    '.oneliner',
-    'main section > h2',
-    '#summary .value', '#summary ul.clean li', '#summary .caveat',
-    '#framework .tl .node',
-    '#viewpoints .vcard',
-    '#quotes blockquote',
-    '#conflicts .cf',
-    '#hotspots .hs',
-    '#comments .ci > div',
-    '#resources ul.res li', '#glossary ul.res li',
-    '#tr .row'
+    '#main .hero h1', '#main .lead', '#main .chap-sec > h2', '#main .chap-sum', '#main .row', '#main .chap-sec ul.clean li',
+    '.mpanel .oneliner', '.mpanel .value', '.mp-brief ul.clean li', '.mpanel .caveat',
+    '.mpanel .node', '.mpanel .vcard', '.mpanel blockquote', '.mpanel .cf', '.mpanel .hs',
+    '.mpanel .ci > div', '.mpanel ul.res li', '.outline .o1'
   ].join(',');
+  const visible = el => !el.closest('.hide') && el.offsetParent !== null;
   function segmentsFor(el, mode){
     const zhEl = el.querySelector ? el.querySelector('.zh') : null;
     const enEl = el.querySelector ? el.querySelector('.en') : null;
-    const zhRaw = (zhEl ? zhEl.textContent : el.textContent).trim();
+    let zhRaw;
+    if (zhEl) zhRaw = zhEl.textContent;
+    else { const c = el.cloneNode(true); $$('.bdgs', c).forEach(x => x.remove()); zhRaw = c.textContent; }
+    zhRaw = zhRaw.trim();
     const zh = langOf(zhRaw) === 'zh-CN' ? zhTimeFix(zhRaw) : zhRaw;
     const en = enEl ? enEl.textContent.trim() : '';
     const segs = [];
@@ -882,7 +1534,7 @@ const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !fo
   }
   let queue = [], qi = 0, paused = false, speaking = false, epoch = 0, lastHi = null;
   function clearHi(){ document.querySelectorAll('.speaking').forEach(e => e.classList.remove('speaking')); lastHi = null; }
-  function highlight(el){ if (el === lastHi) return; lastHi = el; clearHi(); if (el){ el.classList.add('speaking'); el.scrollIntoView({block:'center', behavior:'smooth'}); } }
+  function highlight(el){ if (el === lastHi) return; lastHi = el; clearHi(); if (el){ el.classList.add('speaking'); userScrollAt = 0; el.scrollIntoView({block:'center', behavior:'smooth'}); } }
   async function speakCurrent(ep){
     if (ep !== epoch || paused) return;
     if (qi >= queue.length){ finish(); return; }
@@ -892,53 +1544,44 @@ const fo = $('#follow'); if (fo) fo.addEventListener('click', ()=>{ follow = !fo
     if (ep !== epoch || paused) return;
     qi++; setTimeout(() => speakCurrent(ep), 110);
   }
-  function buildQueue(){
-    const mode = langSel ? langSel.value : 'zh';
-    const items = [].slice.call(document.querySelectorAll(SEL)).filter(el => segmentsFor(el, mode).length);
-    const q = [];
-    for (const el of items) for (const s of segmentsFor(el, mode)) q.push({el:el, t:s.t, lang:s.lang});
+  function rootEl(){ return scopeSel && scopeSel.value === 'module' ? (document.querySelector('.mpanel.on') || main) : main; }
+  function itemsIn(root){ return [].slice.call(root.querySelectorAll(SEL)).filter(visible); }
+  function queueFrom(list, idx){
+    const mode = langSel ? langSel.value : 'zh'; const q = [];
+    for (let i = idx; i < list.length; i++) for (const s of segmentsFor(list[i], mode)) q.push({el: list[i], t: s.t, lang: s.lang});
     return q;
   }
-  function start(){
-    if (speaking && paused){                       // resume a paused read
-      paused = false; setLabel('暂停');
-      const s = speaker();
-      if (s === native){ try{ synth.resume(); }catch(e){} }
-      else if (audio){ audio.play().catch(()=>{}); }   // audio exists → resume it
-      return;                                      // (if fetch still pending, it auto-plays once paused=false)
-    }
-    killAudio();                                   // stop any in-flight audio from a previous session (fix overlap)
-    queue = buildQueue(); qi = 0;
-    if (!queue.length) return;
+  function begin(q){
+    killAudio(); queue = q; qi = 0; if (!queue.length) return;
     epoch++; speaking = true; paused = false; btn.classList.add('on'); setLabel('暂停');
     try{ synth.cancel(); }catch(e){}
     speakCurrent(epoch);
+  }
+  function start(){
+    if (speaking && paused){
+      paused = false; setLabel('暂停');
+      const s = speaker();
+      if (s === native){ try{ synth.resume(); }catch(e){} }
+      else if (audio){ audio.play().catch(()=>{}); }
+      return;
+    }
+    begin(queueFrom(itemsIn(rootEl()), 0));
   }
   function pause(){ if (!speaking) return; paused = true; setLabel('继续'); const s = speaker(); if (s === native){ try{ synth.pause(); }catch(e){} } else if (audio){ try{ audio.pause(); }catch(e){} } }
   function finish(){ epoch++; speaking = false; paused = false; killAudio(); try{ synth.cancel(); }catch(e){} clearHi(); btn.classList.remove('on'); setLabel('朗读全文'); }
   function setLabel(t){ const l = btn.querySelector('.lbl'); if (l) l.textContent = t; }
   btn.addEventListener('click', () => { if (speaking && !paused) pause(); else start(); });
-  if (langSel) langSel.addEventListener('change', () => { if (speaking){ const wasPaused = paused; finish(); if (!wasPaused) start(); } });
-  if (srcSel) srcSel.addEventListener('change', () => { if (speaking){ const wasPaused = paused; finish(); if (!wasPaused) start(); } });
-  /* ---- double-click any block → read from that block onward (request H) ---- */
+  [langSel, srcSel, scopeSel].forEach(s => s && s.addEventListener('change', () => { if (speaking){ const wasPaused = paused; finish(); if (!wasPaused) start(); } }));
   function startFrom(el){
-    const mode = langSel ? langSel.value : 'zh';
-    const all = [].slice.call(document.querySelectorAll(SEL));
-    const idx = all.indexOf(el);
-    if (idx < 0) return;
-    killAudio();                                   // stop the current read so double-click never overlaps (fix bug③)
-    queue = []; qi = 0;
-    for (let i = idx; i < all.length; i++) for (const s of segmentsFor(all[i], mode)) queue.push({el: all[i], t: s.t, lang: s.lang});
-    if (!queue.length) return;
-    epoch++; speaking = true; paused = false; btn.classList.add('on'); setLabel('暂停');
-    try{ synth.cancel(); }catch(e){}
-    speakCurrent(epoch);
+    const root = el.closest('.mpanel') || main;
+    const list = itemsIn(root); const idx = list.indexOf(el); if (idx < 0) return;
+    if (scopeSel) scopeSel.value = root === main ? 'article' : 'module';
+    begin(queueFrom(list, idx));
   }
-  if (typeof main !== 'undefined' && main) main.addEventListener('dblclick', e => {
-    const el = e.target.closest(SEL);
-    if (!el) return;
-    startFrom(el);
-  });
+  [main, $('#modBody')].forEach(r => r && r.addEventListener('dblclick', e => {
+    if (e.target.closest('.mm-wrap')) return;
+    const el = e.target.closest(SEL); if (!el) return; startFrom(el);
+  }));
   setInterval(() => { if (speaking && !paused && synth.speaking && !synth.paused){ try { synth.resume(); } catch(e){} } }, 5000);
 })();
 })();

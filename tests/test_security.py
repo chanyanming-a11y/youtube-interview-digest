@@ -155,10 +155,14 @@ class TtsProxyOriginTest(unittest.TestCase):
         self.assertFalse(self._allowed({"Origin": "https://evil.example",
                                         "Referer": "http://127.0.0.1:8765/"}))
 
-    def test_tts_responses_do_not_send_wildcard_cors(self):
+    def test_wildcard_cors_is_scoped_to_static_paths(self):
+        # r6: a file:// copy probes the static report.html and needs CORS + PNA
+        # headers, but /tts* must stay same-origin. Check the guard explicitly
+        # plus the live responses in ServeReportServerTest below.
         with open(os.path.join(SCRIPTS, "serve_report.py"), encoding="utf-8") as f:
             src = f.read()
-        self.assertNotIn('Access-Control-Allow-Origin", "*"', src)
+        self.assertIn('path.startswith("/tts")', src,
+                      "wildcard CORS must be excluded from /tts* responses")
 
 
 class ServeReportServerTest(unittest.TestCase):
@@ -233,6 +237,19 @@ class ServeReportServerTest(unittest.TestCase):
         # a hand-written Content-Length that disagrees with the body makes the
         # browser hang waiting for bytes that never arrive
         self.assertEqual(len(body), int(ctx.exception.headers["Content-Length"]))
+
+    def test_tts_status_has_no_wildcard_cors(self):
+        # the paid-TTS status endpoint must not be readable cross-origin, even
+        # though static files expose CORS headers for the file:// PNA probe
+        with urllib.request.urlopen(self._url("/tts/status"), timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertIsNone(resp.headers.get("Access-Control-Allow-Origin"))
+            self.assertIsNone(resp.headers.get("Access-Control-Allow-Private-Network"))
+
+    def test_static_probe_sends_pna_headers(self):
+        with urllib.request.urlopen(self._url(), timeout=5) as resp:
+            self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "*")
+            self.assertEqual(resp.headers.get("Access-Control-Allow-Private-Network"), "true")
 
 
 class TitleEscapeTest(unittest.TestCase):

@@ -49,8 +49,12 @@ class TestTtsControls(unittest.TestCase):
                           f"TTS rate option {rate}× missing")
 
     def test_speaking_highlight_class_defined(self):
-        self.assertIn(".tr .row.speaking", self.html,
-                      "missing .speaking highlight style for the read-aloud row")
+        # r6 左右两栏布局不再用旧版 .tr .row 行选择器，高亮改为通用 .speaking
+        # class，由 highlight() 给左右两栏任意朗读块添加。
+        self.assertIn(".speaking{", self.html,
+                      "missing .speaking highlight style for the read-aloud block")
+        self.assertIn("classList.add('speaking')", self.html,
+                      "read-aloud no longer marks the current block as speaking")
 
     def test_no_placeholder_leftovers(self):
         # make sure the toolbar string is a normal template literal, not a leftover token

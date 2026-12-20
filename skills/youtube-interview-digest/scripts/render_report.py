@@ -193,7 +193,9 @@ def _num_zh(n):
 
 def to_markdown(meta, g, transcript, vid, extra=None):
     extra = extra or {}
-    platform = meta.get("platform") or ("youtube" if re.search(r"youtube\.com|youtu\.be", meta.get("url") or "") else "generic")
+    platform = meta.get("platform") or (
+        "youtube" if re.search(r"youtube\.com|youtu\.be", meta.get("url") or "") else "generic"
+    )
     R = lambda s: md_rich(s, vid, platform)  # noqa: E731
     T = lambda v: md_ts(v, vid, platform)  # noqa: E731
     L = [f"# {g.get('title_zh') or meta.get('title')}", ""]
@@ -330,6 +332,38 @@ def _free_port(start=8765, tries=20):
     return None
 
 
+def _existing_server(work, start=8765, tries=20):
+    """Return the port of a serve_report.py already serving this work dir, else None.
+
+    Re-rendering used to start a second server on the next free port every time,
+    so the URL baked into the page (meta.preview_url) kept changing. Reusing the
+    running server keeps one stable, in-page-playable link per report.
+    """
+    import urllib.request
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never route localhost via a proxy
+    want = os.path.abspath(work)
+    for p in range(start, start + tries):
+        try:
+            with opener.open(f"http://127.0.0.1:{p}/tts/status", timeout=0.6) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            if d.get("app") == "youtube-interview-digest" and os.path.abspath(d.get("work") or "") == want:
+                return p
+        except Exception:
+            continue
+    return None
+
+
+def _wait_up(port, secs=4.0):
+    import time
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if s.connect_ex(("127.0.0.1", port)) == 0:
+                return True
+        time.sleep(0.15)
+    return False
+
+
 def _spawn_server(exe, work, port):
     """Launch serve_report.py detached so it keeps serving after render exits.
 
@@ -394,13 +428,25 @@ def main():
     meta["serve_cmd"] = (f'"{sys.executable or "python3"}" '
                          f'"{os.path.abspath(os.path.join(HERE, "serve_report.py"))}" '
                          f'--work "{os.path.abspath(w)}" --open')
+    # the top-bar 「导出」 button links to the Markdown file written next to the HTML
+    meta["md_name"] = f"{args.name}.md"
 
     # auto-start a localhost server so the deliverable is an in-page-playable URL
     # (YouTube blocks embedding from file:// → player error 153; http://localhost gives a valid origin)
     preview_url = None
     if not args.no_serve:
-        port = _free_port(args.port)
-        if port and _spawn_server(sys.executable, w, port):
+        port = _existing_server(w, args.port)
+        if port is None:
+            port = _free_port(args.port)
+            if not (port and _spawn_server(sys.executable, w, port) and _wait_up(port)):
+                port = None
+        if port:
+            preview_url = f"http://127.0.0.1:{port}/report.html"
+            meta["preview_url"] = preview_url
+    else:
+        # keep pointing at a server that is already running for this report
+        port = _existing_server(w, args.port)
+        if port:
             preview_url = f"http://127.0.0.1:{port}/report.html"
             meta["preview_url"] = preview_url
 

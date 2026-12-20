@@ -30,15 +30,15 @@ import functools
 import http.server
 import json
 import os
+import shutil
 import socketserver
+import subprocess
 import sys
 import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
-import shutil
-import subprocess
 
 REQUIRED = "report.html"
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -126,19 +126,162 @@ def _find_edge_python():
     return None
 
 
+def _proxy_candidates():
+    """Routes to try for speech.platform.bing.com, best first.
+
+    The Edge TTS websocket is often reset when the server was started from an
+    environment without the user's proxy (sandboxed agent shell, launchd, a
+    double-clicked script). So we try: explicit YTD_TTS_PROXY → HTTPS/ALL proxy
+    env vars → the OS proxy settings (macOS System Settings / Windows registry,
+    via urllib) → direct. The first route that works is cached for the process.
+    """
+    import urllib.request
+    seen, out = set(), []
+    def add(p):
+        p = (p or "").strip()
+        if p and not p.startswith(("http://", "https://")):
+            p = "http://" + p
+        key = p or None
+        if key in seen:
+            return
+        seen.add(key)
+        out.append(key)
+    add(os.environ.get("YTD_TTS_PROXY"))
+    for k in ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "HTTP_PROXY", "http_proxy"):
+        v = os.environ.get(k)
+        if v and not v.startswith("socks"):
+            add(v)
+    try:
+        sysp = urllib.request.getproxies()
+        for k in ("https", "http"):
+            if sysp.get(k) and not sysp[k].startswith("socks"):
+                add(sysp[k])
+    except Exception:
+        pass
+    add(None)  # direct
+    return out
+
+
+_EDGE_ROUTE = {"proxy": "unset"}
+
+
 def _edge_tts_bytes(text, lang, rate):
     import edge_tts
     voice = EDGE_VOICES.get("en" if str(lang).lower().startswith("en") else "zh", EDGE_VOICES["zh"])
     pct = int(round((float(rate) - 1.0) * 100))
     rate_str = ("+" if pct >= 0 else "") + str(pct) + "%"
-    async def _run():
-        comm = edge_tts.Communicate(text, voice, rate=rate_str)
+
+    async def _run(proxy):
+        kw = {"rate": rate_str}
+        if proxy:
+            kw["proxy"] = proxy
+        comm = edge_tts.Communicate(text, voice, **kw)
         buf = b""
         async for chunk in comm.stream():
             if chunk.get("type") == "audio":
                 buf += chunk["data"]
+        if not buf:
+            raise RuntimeError("edge tts returned no audio")
         return buf
-    return asyncio.run(_run())
+
+    routes = _proxy_candidates()
+    if _EDGE_ROUTE["proxy"] != "unset":            # last known-good route first
+        routes = [_EDGE_ROUTE["proxy"]] + [r for r in routes if r != _EDGE_ROUTE["proxy"]]
+    errors = []
+    for proxy in routes:
+        for _attempt in range(2):                  # one quick retry per route (transient resets)
+            try:
+                audio = asyncio.run(asyncio.wait_for(_run(proxy), 12))
+                _EDGE_ROUTE["proxy"] = proxy
+                return audio
+            except Exception as e:
+                errors.append(f"{proxy or 'direct'}: {type(e).__name__}: {str(e)[:120]}")
+    raise RuntimeError("all routes failed — " + " | ".join(errors[-4:]))
+
+
+# ---- edge reachability (background probe, so the page never defaults to a dead voice) ----
+_EDGE_NET = {"ok": None, "detail": ""}
+
+
+def _edge_probe_loop(interval=300):
+    import time
+    while True:
+        try:
+            _edge_tts_bytes("测试", "zh-CN", 1.0)
+            _EDGE_NET.update(ok=True, detail="")
+        except Exception as e:
+            _EDGE_NET.update(ok=False, detail=str(e)[:240])
+        time.sleep(interval if _EDGE_NET["ok"] else 60)
+
+
+# ---- 本机语音: macOS `say` (offline, no key, works inside sandboxed preview panes) ----
+_SAY = {"voices": None}
+SAY_PREF = {
+    "zh": ["Lili (Premium)", "Lilian (Premium)", "Tingting (Premium)", "Tingting (Enhanced)", "Tingting",
+           "Flo (中文（中国大陆）)", "Shelley (中文（中国大陆）)", "Sandy (中文（中国大陆）)"],
+    "en": ["Ava (Premium)", "Zoe (Premium)", "Samantha (Enhanced)", "Samantha", "Alex",
+           "Flo (英语（美国）)", "Shelley (英语（美国）)"],
+}
+
+
+def _say_available():
+    return sys.platform == "darwin" and bool(shutil.which("say"))
+
+
+def _say_list():
+    if _SAY["voices"] is None:
+        import re
+        out = {}
+        try:
+            txt = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, timeout=8).stdout
+            for line in txt.splitlines():
+                m = re.match(r"^(.+?)\s+([a-z]{2,3}_[A-Z]{2})\s+#", line)
+                if m:
+                    out[m.group(1).strip()] = m.group(2)
+        except Exception:
+            pass
+        _SAY["voices"] = out
+    return _SAY["voices"]
+
+
+def _say_pick():
+    vs = _say_list()
+    pick = {}
+    for key, loc in (("zh", "zh_CN"), ("en", "en_US")):
+        env = os.environ.get("YTD_SAY_" + key.upper())
+        if env and env in vs:
+            pick[key] = env
+            continue
+        pick[key] = next((v for v in SAY_PREF[key] if v in vs), None) or \
+            next((v for v, voice_loc in vs.items() if voice_loc == loc), None)
+    return pick
+
+
+def _say_bytes(text, lang, rate):
+    import tempfile
+    key = "en" if str(lang).lower().startswith("en") else "zh"
+    voice = _say_pick().get(key)
+    wpm = int(round((185 if key == "zh" else 175) * max(0.5, min(2.0, float(rate)))))
+    fd, path = tempfile.mkstemp(suffix=".wav", prefix="ytd_say_")
+    os.close(fd)
+    try:
+        cmd = ["say", "-r", str(wpm), "-o", path, "--data-format=LEI16@24000"]
+        if voice:
+            cmd[1:1] = ["-v", voice]
+        cmd.append(text)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr.strip() or f"say exited {r.returncode}")
+        with open(path, "rb") as f:
+            data = f.read()
+        if len(data) < 100:
+            raise RuntimeError("say produced no audio")
+        return data
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -148,7 +291,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # Never let the browser / preview panel serve a stale copy.
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Pragma", "no-cache")
+        # A file:// copy of the report probes the static report.html before
+        # auto-switching to the playable localhost page. Chrome treats
+        # file:// -> 127.0.0.1 as a Private Network Access request, so CORS +
+        # PNA headers (and the OPTIONS handler below) are needed on that static
+        # response. /tts* responses must NOT get a wildcard CORS header: keep
+        # the paid-TTS proxy same-origin, with _origin_allowed() still guarding
+        # POST /tts against localhost CSRF from an arbitrary web page.
+        path = urllib.parse.urlsplit(self.path or "/").path
+        if not path.startswith("/tts"):
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
         super().end_headers()
+
+    def do_OPTIONS(self):
+        """Answer Chrome's Private Network Access preflight for file:// probes."""
+        self.send_response(204)
+        self.send_header("Allow", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _json(self, code, payload):
         """The only place that writes a JSON response body.
@@ -189,14 +353,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         doubao = bool(cfg and cfg.get("appid") and cfg.get("token"))
         edge = _edge_available()
         edge_reason = _edge_reason() if not edge else ""
-        available = doubao or edge
+        available = doubao or edge or _say_available()
         voices = {
             "doubao_zh": cfg.get("voice_zh") if doubao else None,
             "doubao_en": cfg.get("voice_en") if doubao else None,
             "edge": EDGE_VOICES if edge else None,
         }
         self._json(200, {"available": available, "doubao": doubao, "edge": edge,
-                         "edge_reason": edge_reason, "voices": voices})
+                         # edge_net: True/False once the background probe has reached / failed to reach
+                         # speech.platform.bing.com (None = still probing). The page only defaults to
+                         # 微软语音 when it is not known-unreachable.
+                         "edge_net": _EDGE_NET["ok"] if edge else None,
+                         "edge_net_detail": _EDGE_NET["detail"] if edge else "",
+                         "system": _say_available(),
+                         "system_voices": _say_pick() if _say_available() else None,
+                         "edge_reason": edge_reason, "voices": voices,
+                         # lets render_report.py find & reuse a server already serving this work dir
+                         "app": "youtube-interview-digest",
+                         "work": os.path.abspath(getattr(self, "directory", "") or "")})
 
     def _tts_synth(self):
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -218,6 +392,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         if source == "edge":
             self._edge_synth(text, lang, rate)
+            return
+        if source == "system":
+            self._system_synth(text, lang, rate)
             return
 
         # default: 豆包 (火山引擎) via config
@@ -285,6 +462,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         self.send_response(200)
         self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Content-Length", str(len(audio)))
+        self.end_headers()
+        self.wfile.write(audio)
+
+    def _system_synth(self, text, lang, rate):
+        if not _say_available():
+            self._json(501, {"error": "system voice unavailable (macOS `say` not found)"})
+            return
+        try:
+            audio = _say_bytes(text, lang, rate)
+        except Exception as e:
+            self._json(502, {"error": "system voice failed", "detail": str(e)[:300]})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "audio/wav")
         self.send_header("Content-Length", str(len(audio)))
         self.end_headers()
         self.wfile.write(audio)
@@ -392,11 +584,16 @@ def main():
     httpd.tts_cfg = load_tts_config(args.tts_config)
 
     if _edge_available():
-        print("✅ 微软语音 (Edge TTS / 晓晓 Neural) 已启用 —— 报告将默认首选该音源", flush=True)
+        print("✅ 微软语音 (Edge TTS / 晓晓 Neural) 已启用 —— 后台检测 speech.platform.bing.com 连通性，"
+              "连不上时报告自动改用本机语音", flush=True)
+        threading.Thread(target=_edge_probe_loop, daemon=True).start()
     else:
-        print("⚠️  微软语音未启用：本地服务可用，但本报告朗读将降级为浏览器原生。", flush=True)
+        print("⚠️  微软语音未启用：本地服务可用，但本报告朗读将降级为本机语音 / 浏览器原生。", flush=True)
         print("    原因：" + _edge_reason(), flush=True)
         print("    修复：在该 Python 下执行  pip install edge-tts  后重启本服务。", flush=True)
+    if _say_available():
+        p = _say_pick()
+        print(f"✅ 本机语音 (macOS say，离线) 已启用：中文 {p.get('zh')} / 英文 {p.get('en')}", flush=True)
 
     url = f"http://127.0.0.1:{port}/{REQUIRED}"
     print(url, flush=True)

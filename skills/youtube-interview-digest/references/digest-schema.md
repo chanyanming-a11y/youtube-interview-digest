@@ -79,16 +79,19 @@
 
 ## 渲染映射
 
-| 字段 | HTML 板块 | 校验级别 |
+报告页（模板 r6）是左右两栏：左栏「总结拓展」每个模块对应一张卡片，右栏「详解」是按 `framework` 章节组织的译稿。
+
+| 字段 | HTML 位置 | 校验级别 |
 |---|---|---|
-| one_liner / keywords / guests | 页首 | 缺少时给 warning |
-| value + tldr | 结论 | 缺时间戳报 error |
-| framework | 内容结构（时间线） | 缺时间戳报 error |
-| viewpoints | 主要观点 | 缺时间戳报 error |
-| quotes | 金句（中英对照） | 缺时间戳报 error，原文匹配不上也报 error |
-| conflicts | 观点冲突（双方并排） | 缺时间戳报 error |
-| hotspots | 讨论热点（在热度曲线上标号） | 缺时间戳报 error |
-| comment_insights | 评论区 | 缺时间戳给 warning |
-| resources | 提到的书和资源 | 缺时间戳给 warning |
-| glossary | 术语与更正 | — |
-| transcript_zh.md | 全文译稿（可搜索、可显示英文、跟随播放） | — |
+| one_liner / keywords / guests | 顶栏标签 + 右栏页首 + 左栏「精华速览」 | 缺少时给 warning |
+| value + tldr | 左栏「精华速览」 | 缺时间戳报 error |
+| framework | 左栏「思维导图」（标题→要点）+「内容结构」时间线；右栏按它分章并显示 summary | 缺时间戳报 error |
+| viewpoints | 左栏「主要观点」；右栏对应段落显示「观点」角标 | 缺时间戳报 error |
+| quotes | 左栏「金句」（中英对照）；右栏「金句」角标 | 缺时间戳报 error，原文匹配不上也报 error |
+| conflicts | 左栏「观点冲突」（双方并排）；右栏「冲突」角标 | 缺时间戳报 error |
+| hotspots | 左栏「讨论热点」（热度曲线上标号）；右栏「热点」角标 | 缺时间戳报 error |
+| comment_insights | 左栏「评论区」 | 缺时间戳给 warning |
+| resources + glossary | 左栏「资源术语」；资源在右栏有角标 | 缺时间戳给 warning |
+| transcript_zh.md | 右栏「详解」（中文 / 双语 / 原文、可搜索、跟随播放） | — |
+
+`framework` 的 `title` 会直接成为思维导图一级节点和右栏章节标题，`points[].text` 是导图叶子，宜短（≤ 25 字）。
