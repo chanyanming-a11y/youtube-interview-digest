@@ -43,6 +43,19 @@ CI（`.github/workflows/ci.yml`）在 push / PR 到 `main` 时会跑三件事：
 
 覆盖率只在**离线可测**的脚本上计量——`fetch_youtube.py`（yt-dlp）、`fetch_transcript_browser.py`（登录态浏览器）、`analyze_signals.py`（远程模型）需要联网与凭据，已在 `[tool.coverage.run] omit` 中排除，改由人工冒烟验证。v1.3.0 的模板与本地服务脚本体积增大后，新增了 `tests/test_serve_report_helpers.py` 覆盖配置加载、代理路由与语音选择等纯函数，目前 100 项测试、覆盖率 48%（门禁 45）。Python 3.10 没有标准库 `tomllib`，所以装的是 `coverage[toml]`。
 
+## 改了报告模板，要重录演示动图与截图
+
+README 顶部的 `docs/images/demo.gif` 和效果示例里的截图都是**视觉资产**，改 `assets/report_template.html` 后不会自动更新，容易留下旧版画面。v1.3.0 的 r6 两栏版就同步重录过一次。
+
+```bash
+# 依赖：pip install playwright Pillow，并装好本机 Chrome
+python3 skills/youtube-interview-digest/scripts/serve_report.py \
+    --work examples/netflix-elizabeth-stone --port 8770   # 另开一个终端
+python3 tools/record_demo.py --url http://127.0.0.1:8770/report.html
+```
+
+脚本按 1400×830 抓 18 帧、缩到 README 用的 700×415（每帧 1400 ms、循环播放），演示右栏章节滚动、左栏模块卡片切换、中英对照与视频浮窗；改了布局就同步调整 `tools/record_demo.py` 里的 `STEPS`。务必用本地服务而不是 `file://`（后者会带上离线封面和提示条）。示例报告本身用 `render_report.py --strict --no-transcript --no-serve` 重渲染到 `examples/netflix-elizabeth-stone/` 与 `docs/example-report.html`，并把 `serve_cmd` 改回仓库相对路径。
+
 ## 从哪开始：good first issue
 
 不确定能改什么时，可以从这些入门任务里挑一个（对应 issue 会带 `good first issue` 标签）：
