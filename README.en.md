@@ -153,7 +153,7 @@ The analytical constraints live in [`analysis-framework.md`](skills/youtube-inte
 - **Player error 150 / 101 / 153?** The first two usually mean the creator forbade embedding; 153 means you opened the file over `file://`. Open the auto-started localhost preview to play in-page.
 - **No sound, or robotic Chinese?** Voices are auto-selected: Edge Xiaoxiao Neural (`pip install edge-tts`, free, most natural) → Doubao (your own key) → browser-native (fallback). See [docs/report-page.en.md](docs/report-page.en.md).
 - **Can I get translation only, without the analysis?** This skill is built for *deep reading*: framework, viewpoints, quotes and conflicts are mandatory output. For plain translation, just ask a model.
-- **Does it support Bilibili / Xiaoyuzhou / local video files?** YouTube only, for now.
+- **Does it support Bilibili / Xiaoyuzhou / local video files?** Besides YouTube, platforms whose captions yt-dlp can fetch (Bilibili, Vimeo, ...) work too. Xiaoyuzhou and local video files are not supported, but you can import a transcript you exported yourself (.srt / .vtt / .json3 / timestamped txt).
 - **Does it send my data anywhere?** No server, no telemetry — see [PRIVACY.md](PRIVACY.md).
 
 ## Compliance & privacy
