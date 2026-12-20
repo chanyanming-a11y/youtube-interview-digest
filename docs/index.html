@@ -3,148 +3,356 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>油管访谈精读 · youtube-interview-digest</title>
+<title>油管访谈精读 · youtube-interview-digest v1.3.0</title>
+<meta name="description" content="把 1 小时英文访谈读成 10 分钟可核验的中文精读报告：时间戳一键跳回原视频、金句逐字校验、观点冲突与观众热点、v1.3.0 左右两栏报告页。">
 <style>
-:root{--bg:#11121f;--card:#1b1d33;--accent:#f87171;--indigo:#818cf8;--text:#e2e8f0;--muted:#94a3b8}
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#23201c;--sub:#66605a;--mute:#98918a;
+  --line:#e6e1da;--line2:#f1ede7;--brand:#c8443c;--brand-bg:#fbeeec;
+  --blue:#3b62b3;--code:#1d1c22;--code-bg:#f7f5f1;
+}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#211e54,#0d0e1c);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6}
-.wrap{max-width:1000px;margin:0 auto;padding:48px 20px 64px}
-header{text-align:center;padding:24px 0 8px}
-.kicker{color:var(--muted);letter-spacing:.18em;font-size:13px;text-transform:uppercase}
-h1{font-size:46px;margin:8px 0 4px}
-h2{font-size:22px;margin-top:0}
-.sub{color:var(--indigo);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}
-.tag{color:var(--text);max-width:760px;margin:18px auto 0}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:28px 0}
-.btn{padding:11px 20px;border-radius:24px;text-decoration:none;font-weight:600;font-size:15px;border:2px solid transparent}
-.btn.primary{background:var(--accent);color:#1a0d0d}
-.btn.ghost{border-color:rgba(129,140,248,.4);color:var(--text)}
-.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px}
-.chip{border:1px solid rgba(248,113,113,.4);border-radius:18px;padding:6px 14px;font-size:14px;color:var(--text)}
-.section{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:22px 24px;margin:28px 0}
-pre{background:#0d0e1c;border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;color:#cbd5e1}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-iframe{width:100%;height:820px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0d0e1c}
-.note{color:var(--muted);font-size:13px}
-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
-a{color:var(--indigo);text-decoration:none}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;
+  line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
-.feat{background:#0d0e1c;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px 18px}
-.feat h3{margin:0 0 6px;font-size:16px}
-.feat p{margin:0;font-size:14px;color:var(--muted)}
-.feat .tagmini{display:inline-block;margin-top:8px;font-size:12px;color:var(--accent);border:1px solid rgba(248,113,113,.35);border-radius:14px;padding:2px 10px}
-.callout{border:1px solid rgba(129,140,248,.4);border-radius:14px;padding:18px 20px;background:#161833}
-.callout h3{margin:0 0 6px;font-size:18px;color:var(--indigo)}
-.badge{display:inline-block;font-size:12px;border-radius:12px;padding:3px 10px;background:rgba(129,140,248,.18);color:var(--indigo);margin-left:6px}
-@media (max-width:680px){.grid{grid-template-columns:1fr}h1{font-size:34px}}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{border-bottom:1px solid var(--line);background:rgba(251,250,248,.92);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1080px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:18px}
+.brand{font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink)}
+.brand em{font-style:normal;color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+.nav-links{margin-left:auto;display:flex;gap:20px;font-size:13.5px;flex-wrap:wrap}
+.nav-links a{color:var(--sub)}
+.ver{font-size:11.5px;border:1px solid var(--brand);color:var(--brand);border-radius:20px;padding:2px 10px;letter-spacing:.04em}
+
+/* hero */
+header{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.16em;color:var(--brand);text-transform:uppercase;font-weight:600}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.25;letter-spacing:-.025em;margin:16px 0 18px;font-weight:600}
+h1 span{color:var(--brand)}
+.lead{font-size:17px;color:var(--sub);max-width:620px;margin:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border-radius:8px;font-size:14.5px;font-weight:600;border:1px solid transparent}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:#a93730;text-decoration:none}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:var(--card)}
+.btn.ghost:hover{border-color:var(--mute);text-decoration:none}
+.metrics{display:flex;gap:26px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--line)}
+.metric b{display:block;font-size:23px;line-height:1.2;font-weight:600}
+.metric span{font-size:12.5px;color:var(--mute)}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 10px 30px rgba(35,32,28,.06)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:12.5px;color:var(--mute);padding:10px 14px;border-top:1px solid var(--line2);background:#fdfcfa}
+
+/* sections */
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;gap:18px;align-items:baseline;margin-bottom:8px}
+.sec-no{font-size:12.5px;color:var(--brand);letter-spacing:.1em;font-weight:600}
+h2{font-size:27px;letter-spacing:-.02em;margin:0;font-weight:600}
+.sec-desc{color:var(--sub);font-size:15px;margin:8px 0 28px;max-width:760px}
+h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:26px 0 0}
+.pipe-step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 12px;position:relative}
+.pipe-step i{display:block;font-style:normal;font-size:11px;color:var(--brand);letter-spacing:.08em;margin-bottom:6px}
+.pipe-step b{font-size:14px;font-weight:600}
+.pipe-step p{margin:4px 0 0;font-size:12px;color:var(--mute);line-height:1.5}
+
+/* layout schematic */
+.layout-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 26px}
+.layout{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.lay-top{background:#f3f0ea;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub);padding:8px 14px}
+.lay-body{display:grid;grid-template-columns:44% 56%;min-height:210px}
+.lay-left{border-right:1px solid var(--line);padding:14px}
+.lay-right{padding:14px;position:relative}
+.lay-label{font-size:11.5px;color:var(--mute);margin-bottom:10px;letter-spacing:.04em}
+.lay-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.lay-card{height:20px;border-radius:4px;border:1px solid var(--line);background:#fff;font-size:10px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.lay-map{height:60px;border:1px dashed var(--line);border-radius:6px;background:repeating-linear-gradient(90deg,transparent,transparent 22px,var(--line2) 23px);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--mute)}
+.lay-ch{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 10px;margin-bottom:8px;font-size:11.5px;color:var(--sub)}
+.lay-ch b{color:var(--ink);font-weight:600;margin-right:8px}
+.lay-video{position:absolute;right:16px;top:18px;width:132px;height:68px;border-radius:6px;background:var(--code);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.9}
+
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mod{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:12px 14px;text-align:left;font-size:14px;cursor:pointer;color:var(--ink);font-family:inherit;transition:border-color .15s,background .15s}
+.mod:hover{border-color:var(--brand)}
+.mod.on{border-color:var(--brand);background:var(--brand-bg);font-weight:600}
+.mod small{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:2px}
+.mod-detail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:14px;min-height:92px}
+.mod-detail h3{margin:0 0 4px}
+.mod-detail p{margin:0;font-size:14px;color:var(--sub)}
+
+/* example */
+.example-stats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px;font-size:13px;color:var(--sub)}
+.example-stats b{color:var(--ink);font-size:16px;font-weight:600;margin-right:5px}
+iframe{width:100%;height:860px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{background:#f5f2ed;font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;width:24%}
+td:nth-child(2){color:var(--mute);width:34%}
+
+/* fallback */
+.fallback{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+.fallback>*{min-width:0}
+.box pre{max-width:100%}
+.layers{counter-reset:layer;list-style:none;padding:0;margin:0}
+.layers li{counter-increment:layer;border-left:2px solid var(--line);padding:0 0 14px 18px;position:relative;font-size:14px}
+.layers li::before{content:counter(layer);position:absolute;left:-11px;top:1px;width:20px;height:20px;border-radius:50%;background:var(--brand-bg);border:1px solid var(--brand);color:var(--brand);font-size:11px;display:flex;align-items:center;justify-content:center}
+.layers li:last-child{border-left-color:transparent;padding-bottom:0}
+.layers li small{display:block;color:var(--mute);font-size:12.5px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:12px}
+.box p{margin:0;font-size:14px;color:var(--sub)}
+pre{background:var(--code);color:#eae7e2;border-radius:10px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.65;margin:14px 0 0}
+pre .c{color:#9a95a8}
+.quotes{display:grid;gap:8px;margin-top:14px}
+.quote{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13.5px;color:var(--sub)}
+
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 15px;font-size:13.5px;color:var(--ink)}
+.links a:hover{border-color:var(--brand);text-decoration:none}
+footer{padding:34px 0 46px;font-size:12.5px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .pipe{grid-template-columns:repeat(3,1fr)}
+  .fallback{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .wrap{padding:0 16px}.nav-in{padding:12px 16px}.nav-links{gap:12px;font-size:12.5px}
+  header{padding:40px 0 32px}section{padding:40px 0}
+  .pipe{grid-template-columns:repeat(2,1fr)}.mods{grid-template-columns:repeat(2,1fr)}
+  .lay-body{grid-template-columns:1fr}.lay-left{border-right:0;border-bottom:1px solid var(--line)}
+  .lay-video{width:100px;height:56px}iframe{height:620px}
+  .metrics{gap:18px}h2{font-size:22px}
+  table{font-size:13px}th,td{padding:10px}
+}
 </style>
 </head>
 <body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand">油管访谈精读 <em>youtube-interview-digest</em></div>
+    <span class="ver">v1.3.0</span>
+    <div class="nav-links">
+      <a href="#layout">报告页</a>
+      <a href="#example">现场成品</a>
+      <a href="#trust">为什么可信</a>
+      <a href="#install">安装</a>
+      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest" target="_blank">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
 <div class="wrap">
-  <header>
-    <div class="kicker">Agent Skill · YouTube 访谈精读</div>
-    <h1>油管访谈精读</h1>
-    <div class="sub">youtube-interview-digest</div>
-    <p class="tag">长访谈高效导读：框架与主线先行，借评论区发现价值点与亮点，再拓展读透全篇。v1.2.4 起去平台化安装；v1.3.0 起报告页改为左右两栏，并支持 B 站、Vimeo 等可取字幕的平台。</p>
-    <div class="chips">
-      <span class="chip">1 小时访谈 → 10 分钟读完</span>
-      <span class="chip">时间戳一键跳回原视频</span>
-      <span class="chip">金句逐字原文校验</span>
-      <span class="chip">左右两栏 + 思维导图</span>
-      <span class="chip">三音源全文朗读</span>
-      <span class="chip">本机一键抓取</span>
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="example-report.html" target="_blank">▶ 看真实成品报告</a>
-      <a class="btn ghost" href="https://github.com/chanyanming-a11y/youtube-interview-digest" target="_blank">GitHub 仓库</a>
-    </div>
-  </header>
 
-  <div class="section">
-    <h2>现场成品（Lenny's Podcast × Elizabeth Stone 示例）</h2>
-    <p class="note">下方为完整报告内嵌预览，已用 v1.3.0 的 r6 两栏模板重渲染：左栏是可拖动排序的模块卡片与思维导图，右栏按章节展开详解。点击任意时间码即可跳回原视频；也可 <a href="example-report.html" target="_blank">新标签页打开</a>。这是用本 skill 真实跑出来的成品，证明流水线可用。</p>
-    <iframe src="example-report.html" title="示例精读报告" loading="lazy"></iframe>
+<header>
+  <div class="hero-grid">
+    <div>
+      <div class="kicker">Agent skill · YouTube / Bilibili / Vimeo 访谈精读</div>
+      <h1>把 1 小时英文访谈，<br>读成 <span>10 分钟可核验</span> 的中文精读</h1>
+      <p class="lead">不是「AI 帮我总结一下」，而是一份每个结论都能点回原视频那一秒的报告：框架与观点、逐字核对的金句、观点冲突、观众回看热点，以及按章节展开的全文详解。</p>
+      <div class="cta">
+        <a class="btn primary" href="example-report.html" target="_blank">▶ 打开真实成品报告</a>
+        <a class="btn ghost" href="https://github.com/chanyanming-a11y/youtube-interview-digest" target="_blank">GitHub 仓库 ↗</a>
+        <a class="btn ghost" href="#install">安装方式 ↓</a>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b>113</b><span>示例报告可点时间点</span></div>
+        <div class="metric"><b>9</b><span>左栏模块卡片</span></div>
+        <div class="metric"><b>6</b><span>字幕兜底层级</span></div>
+        <div class="metric"><b>100</b><span>离线测试项</span></div>
+      </div>
+    </div>
+    <figure class="shot">
+      <img src="images/demo.gif" alt="v1.3.0 两栏报告页演示：滚动章节详解、切换左栏模块卡片、中英对照与视频浮窗" width="700" height="415">
+      <figcaption>v1.3.0 报告页实拍 · 左栏「总结拓展」与思维导图，右栏「详解」按章节滚动，视频在可拖动浮窗里</figcaption>
+    </figure>
   </div>
+</header>
 
-  <div class="section">
-    <h2>它和其他油管学习工具有什么不同</h2>
-    <p class="note">你不必精通英文，也不必有空看完整段视频。把一期 1–2 小时的油管访谈 / 播客丢给它，几分钟后得到一份<strong>中文精读</strong>：结论先行、每句都带可点时间戳、能一键跳回原视频原话。常见做法在这几件事上做不到：</p>
-    <div class="grid">
-      <div class="feat">
-        <h3>时间戳真能跳回原话</h3>
-        <p>别的工具给的总结里，时间码常常编错；这里每个时间点都取自真实字幕段落，超出视频时长直接报错、不出报告。</p>
-      </div>
-      <div class="feat">
-        <h3>「原话」可信，不是编的</h3>
-        <p>别的工具把嘉宾原话改写得面目全非；这里金句逐字比对原文，匹配不上就拒绝出报告。</p>
-      </div>
-      <div class="feat">
-        <h3>不只给共识，也给锋芒</h3>
-        <p>别的工具只复述大家都同意的；这里专门拆出观点冲突，连嘉宾和评论区的反驳都列出来。</p>
-      </div>
-      <div class="feat">
-        <h3>知道观众真正在意哪段</h3>
-        <p>别的工具看不到观众的关注点；这里结合回看热度与评论里的时间戳，标出热点与冷区。</p>
-      </div>
-      <div class="feat">
-        <h3>产出你能自己留着</h3>
-        <p>别的工具把结果锁在聊天框或某个平台里；这里是一份可离线分享的单文件 HTML，发给谁都行。</p>
-      </div>
-      <div class="feat">
-        <h3>每期结果都一致</h3>
-        <p>别的工具每次措辞都变；这里方法论写在文档里、脚本保证结构一致，换次跑也一样。</p>
-      </div>
-    </div>
+<section id="how">
+  <div class="sec-head"><span class="sec-no">01</span><h2>30 秒看懂它做什么</h2></div>
+  <p class="sec-desc">给一个视频链接（或自己导出的字幕），脚本负责确定性工作，agent 负责需要判断的工作，最后产出一份自包含的 <code>report.html</code> 和一份 <code>report.md</code>。报告是纯静态单文件，双击即开、不需要 Node，也不需要服务器。</p>
+  <div class="pipe">
+    <div class="pipe-step"><i>STEP 1</i><b>抓取</b><p>字幕、章节、回看热度、评论</p></div>
+    <div class="pipe-step"><i>STEP 2</i><b>翻译</b><p>逐段中文译稿，时间戳不变</p></div>
+    <div class="pipe-step"><i>STEP 3</i><b>解构</b><p>框架、观点、金句、冲突</p></div>
+    <div class="pipe-step"><i>STEP 4</i><b>补充</b><p>热点、评论洞察、冷区</p></div>
+    <div class="pipe-step"><i>STEP 5</i><b>压缩</b><p>写成 digest.json</p></div>
+    <div class="pipe-step"><i>STEP 6</i><b>渲染 + 校验</b><p>时间码与金句全部核对</p></div>
   </div>
+  <p class="note" style="margin-top:16px">只有第 1 步需要联网；翻译、信号分析、解构、渲染都在 agent 内完成。方法论写在 <code>references/</code>，脚本保证结构与校验一致，所以换次跑结果也收敛。</p>
+</section>
 
-  <div class="section">
-    <div class="callout">
-      <h3>也支持这类长访谈 <span class="badge">可直接生成</span></h3>
-      <p style="margin:0;color:var(--text)">
-        <strong>Richard Socher × Latent Space</strong> —《Recursive Self-Improvement: from Auto Research to Superintelligence》（93 分钟 · 14.9 万播放 · 2026-09-14）。<br>
-        话题覆盖递归自我改进、Eureka Machine、超级智能、AI 安全与奖励黑客、Anthropic 宪法、开放源代码 AI、递归自我改进公司 Recursive 的早期成果等。
-      </p>
-      <p class="note" style="margin-top:12px">
-        云 IP 环境（如本沙箱）会被 YouTube 整体封锁字幕接口，所以「抓取」这一步必须在你本机跑——其余翻译/解构/渲染仍在 agent 内：
-      </p>
-      <pre><code># 在你本机（正常 IP + 已登录 Chrome）一键抓全，把目录发回 agent 即可
-./skills/youtube-interview-digest/local_fetch.sh "https://www.youtube.com/watch?v=eDFXtSg3zB8"</code></pre>
-      <p class="note">只有「抓取」需要联网；翻译、信号分析、解构、渲染都不需要。完整流程见 <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/captions.md" target="_blank">抓不到字幕怎么办</a>。</p>
+<section id="layout">
+  <div class="sec-head"><span class="sec-no">02</span><h2>v1.3.0 的报告页长什么样</h2></div>
+  <p class="sec-desc">当前版本（模板 r6）把单栏长页换成「左模块 / 右详解 / 浮动视频」的两栏工作区：先看结论与结构，再顺着章节读透全篇，随时跳回原视频核对。digest 结构与校验规则没变，旧 digest 可以直接重渲染。</p>
+
+  <div class="layout-wrap">
+    <div class="layout">
+      <div class="lay-top">顶栏 · 标题 / 日期 / 频道 / 关键词 · 视频开关 · 原链接 · 导出 Markdown</div>
+      <div class="lay-body">
+        <div class="lay-left">
+          <div class="lay-label">左栏 · 总结拓展（9 张可拖动卡片）</div>
+          <div class="lay-cards">
+            <div class="lay-card">思维导图</div><div class="lay-card">精华速览</div><div class="lay-card">内容结构</div>
+            <div class="lay-card">主要观点</div><div class="lay-card">金句</div><div class="lay-card">观点冲突</div>
+            <div class="lay-card">讨论热点</div><div class="lay-card">评论区</div><div class="lay-card">资源术语</div>
+          </div>
+          <div class="lay-map">由框架自动生成的思维导图 · 点节点右侧定位并 seek</div>
+        </div>
+        <div class="lay-right">
+          <div class="lay-label">右栏 · 详解（中文精读 / 中英对照 / 英文原文）</div>
+          <div class="lay-ch"><b>01</b>角色变模糊只是一个阶段　00:00 – 07:36</div>
+          <div class="lay-ch"><b>02</b>角色在流动，各自的长处还在　07:36 – 13:26</div>
+          <div class="lay-ch"><b>03</b>多招系统思考者，少招专才　13:26 – 25:10</div>
+          <div class="lay-ch"><b>…</b>阅读进度 · 上一章 / 下一章</div>
+          <div class="lay-video">视频浮窗（可拖动）</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="section">
-    <h2>安装（去平台化）</h2>
-    <p class="note"><code>install.sh</code> 不再绑定某个具体 agent：按「<code>$1</code> → <code>$SKILLS_DIR</code> → 自动探测 <code>$HOME/.*/skills</code>（多候选取排序第一个）→ <code>~/.agent-skills</code>」的顺序解析，安装前会打印实际落点。任何加载 <code>SKILL.md</code> 的 agent 都能对号入座。</p>
-    <pre><code>git clone https://github.com/chanyanming-a11y/youtube-interview-digest.git
+  <p class="sec-desc" style="margin-bottom:14px">左栏 9 张卡片可拖动排序（顺序记在 localStorage），排在首位的默认打开；点下面任一张看它负责什么：</p>
+  <div class="mods" id="mods">
+    <button class="mod on" data-i="0">思维导图<small>由框架自动生成</small></button>
+    <button class="mod" data-i="1">精华速览<small>结论先行 + 价值评分</small></button>
+    <button class="mod" data-i="2">内容结构<small>按视频顺序分段</small></button>
+    <button class="mod" data-i="3">主要观点<small>可被反驳的主张</small></button>
+    <button class="mod" data-i="4">金句<small>中英对照 · 逐字校验</small></button>
+    <button class="mod" data-i="5">观点冲突<small>五类冲突逐一排查</small></button>
+    <button class="mod" data-i="6">讨论热点<small>回看高峰 + 冷区</small></button>
+    <button class="mod" data-i="7">评论区<small>高赞评论按主题归纳</small></button>
+    <button class="mod" data-i="8">资源术语<small>书 / 工具 / 译名更正</small></button>
+  </div>
+  <div class="mod-detail" id="modDetail"><h3>思维导图</h3><p>由 <code>framework</code>（标题 → 要点）自动生成彩色分支，可折叠、平移、缩放、适应画布、全屏、导出 SVG / PNG；「文字大纲」一键复制 Markdown 大纲。点节点会让右栏滚到对应段落并闪烁，播放器就绪时同步 seek。</p></div>
+
+  <p class="note" style="margin-top:18px">还有几处不占版面但很关键的交互：任意时间码点击即 seek；右栏工具条可选朗读范围、语言与语速，双击任意段落从该处起读（Edge 晓晓 Neural → 豆包 → 浏览器原生三音源自动优选）；窄屏 ≤ 900px 自动上下堆叠、视频吸顶；常驻透明护盾盖掉 YouTube 内嵌弹出的推荐栏。完整说明见 <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/report-page.md" target="_blank">报告页的交互</a>。</p>
+</section>
+
+<section id="example">
+  <div class="sec-head"><span class="sec-no">03</span><h2>现场成品，直接上手点</h2></div>
+  <p class="sec-desc">下面是这个 skill 真实跑出来的完整报告（Lenny's Podcast × Netflix CPTO Elizabeth Stone）。已用 v1.3.0 的 r6 两栏模板重渲染，公开分享版用 <code>--no-transcript</code> 去掉全文译稿。点任意时间码即可跳回原视频，也可以 <a href="example-report.html" target="_blank">新标签页打开</a>。</p>
+  <div class="example-stats">
+    <span><b>72</b>分钟视频</span><span><b>113</b>个可点击时间点</span>
+    <span><b>8</b>个框架节点</span><span><b>10</b>条逐字校验金句</span>
+    <span><b>6</b>组观点冲突</span><span><b>218</b>条评论线程</span>
+  </div>
+  <iframe src="example-report.html" title="示例精读报告：Netflix 为何在 AI 时代押注系统思考者" loading="lazy"></iframe>
+</section>
+
+<section id="trust">
+  <div class="sec-head"><span class="sec-no">04</span><h2>为什么这份结论可信</h2></div>
+  <p class="sec-desc">通用助手给的是「一段总结」，这里给的是可核验、可跳转、可复现的报告。差别不在文采，而在下面这些由脚本强制的约束：</p>
+  <table>
+    <tr><th>维度</th><th>常见做法</th><th>这个 skill</th></tr>
+    <tr><td>时间码</td><td>模型顺手生成，常常编错</td><td>取自真实字幕段落；超出视频时长直接报错、<strong>不出报告</strong></td></tr>
+    <tr><td>「原话」</td><td>多半改写过，无法核对</td><td>金句英文原句与字幕模糊比对（阈值 0.6），匹配不上<strong>拒绝发布</strong></td></tr>
+    <tr><td>分歧</td><td>只剩共识</td><td>强制至少 1 组观点冲突，含嘉宾 vs 评论区、前后自相矛盾的隐含张力</td></tr>
+    <tr><td>观众视角</td><td>看不到</td><td>「重复观看」热度曲线 + 评论里的时间戳，标出热点与冷区</td></tr>
+    <tr><td>产出形态</td><td>锁在聊天框或某个平台里</td><td>自包含单文件 <code>report.html</code> + <code>report.md</code>，可离线分享</td></tr>
+    <tr><td>每次一致性</td><td>措辞每次都变</td><td>方法论写在 <code>references/</code>，脚本保证结构与校验；CI 100 项测试、覆盖率 48%</td></tr>
+  </table>
+  <p class="note" style="margin-top:14px">隐私口径：没有服务器、没有遥测；豆包密钥只经本机 <code>/tts</code> 代理转发，不进报告 HTML、不进仓库；<code>/tts</code> 与 <code>/tts/status</code> 不发通配符 CORS 头且 POST 做同源校验。详见 <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/PRIVACY.md" target="_blank">PRIVACY.md</a>。</p>
+</section>
+
+<section id="fallback">
+  <div class="sec-head"><span class="sec-no">05</span><h2>平台与字幕：六层兜底</h2></div>
+  <p class="sec-desc">YouTube 常对代理和机房 IP 要求「登录以确认你不是机器人」。<code>fetch_youtube.py</code> 会自动逐级降级，多数情况不用管；出口 IP 是云 IP 时字幕接口会被整体封锁，需在你本机跑一次抓取。</p>
+  <div class="fallback">
+    <ol class="layers">
+      <li><b>yt-dlp</b><small>字幕、章节、热度、评论一次拿全</small></li>
+      <li><b>公开网页降级</b><small>ytInitialData + InnerTube /next</small></li>
+      <li><b>描述区外部转写</b><small>如 Substack 播客转写</small></li>
+      <li><b>自动浏览器导出</b><small>Playwright 驱动本机 Chrome 点开「显示文字记录」</small></li>
+      <li><b>cookies 登录态</b><small>需明确同意后使用</small></li>
+      <li><b>手动导出字幕</b><small>.srt / .vtt / .json3 / 带时间戳的 txt</small></li>
+    </ol>
+    <div>
+      <div class="box"><h3>支持哪些平台</h3><p>YouTube 之外，B 站、Vimeo 等 yt-dlp 能取到字幕的平台也可以；小宇宙和本地视频文件暂不支持，但可以导入自己导出的字幕。使用浏览器登录信息属敏感操作，skill 会先征得同意。</p></div>
+      <div class="box"><h3>本机一键抓取</h3><p>正常 IP + 已登录 Chrome 上跑一次，把输出目录发回 agent 即可接着翻译、解构、渲染。完整步骤与常见卡点见 <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/captions.md" target="_blank">抓不到字幕怎么办</a>。</p>
+        <pre><span class="c"># 在你本机执行</span>
+./skills/youtube-interview-digest/local_fetch.sh \
+  "https://www.youtube.com/watch?v=eDFXtSg3zB8"</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="sec-head"><span class="sec-no">06</span><h2>安装与使用</h2></div>
+  <p class="sec-desc"><code>install.sh</code> 不绑定某个具体 agent：按「<code>$1</code> → <code>$SKILLS_DIR</code> → 自动探测 <code>$HOME/.*/skills</code> → <code>~/.agent-skills</code>」解析，安装前会打印实际落点。任何能加载 <code>SKILL.md</code> 的 agent 都能对号入座；Claude Code 也可用插件市场一行安装。</p>
+  <pre>git clone https://github.com/chanyanming-a11y/youtube-interview-digest.git
 cd youtube-interview-digest
-./install.sh                     # 自动探测你的 agent skills 目录并安装
-./install.sh ~/.my-agent/skills  # 或显式指定任意支持 SKILL.md 的 agent 目录</code></pre>
-    <p class="note">依赖：Python ≥ 3.10，以及 <code>pip install -r skills/youtube-interview-digest/requirements.txt</code>（yt-dlp, youtube-transcript-api）。全文朗读最自然的音源需 <code>pip install edge-tts</code>（免费、零密钥）。</p>
-  </div>
+./install.sh                                        <span class="c"># 自动探测你的 agent skills 目录</span>
+python3 -m pip install -r skills/youtube-interview-digest/requirements.txt
 
-  <div class="section">
-    <h2>怎么用</h2>
-    <pre><code>「帮我总结这个油管视频 https://www.youtube.com/watch?v=… 」
-「精读 / 拆解这期播客，要带时间戳」
-「这是某期访谈的字幕文件（.srt / .vtt / 带时间戳的 txt），帮我做精读」</code></pre>
+<span class="c"># Claude Code 插件市场</span>
+<span class="c"># /plugin marketplace add chanyanming-a11y/youtube-interview-digest</span>
+<span class="c"># /plugin install youtube-interview-digest@youtube-interview-digest</span></pre>
+  <p class="note">依赖 Python ≥ 3.10；全文朗读最自然的音源需 <code>pip install edge-tts</code>（免费、零密钥）。最终报告是纯静态 HTML，不需要 Node 或前端构建。</p>
+  <p class="sec-desc" style="margin:24px 0 0">装好后在对话里直接说：</p>
+  <div class="quotes">
+    <div class="quote">「帮我总结这个油管视频 https://www.youtube.com/watch?v=… 」</div>
+    <div class="quote">「精读 / 拆解这期播客，要带时间戳」</div>
+    <div class="quote">「这是某期访谈的字幕文件（.srt / .vtt / 带时间戳的 txt），帮我做精读」</div>
   </div>
+</section>
 
-  <div class="section">
-    <h2>深入阅读</h2>
-    <p class="note">
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest#readme" target="_blank">README</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/report-page.md" target="_blank">报告页的交互</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/captions.md" target="_blank">抓不到字幕怎么办</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/case-study.md" target="_blank">案例解读</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/PRIVACY.md" target="_blank">隐私</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/SECURITY.md" target="_blank">安全</a> ·
-      <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/CHANGELOG.md" target="_blank">更新记录</a>
-    </p>
+<section id="more">
+  <div class="sec-head"><span class="sec-no">07</span><h2>深入阅读</h2></div>
+  <div class="links">
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest#readme" target="_blank">README（中文）↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/README.en.md" target="_blank">README (English) ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/report-page.md" target="_blank">报告页的交互 ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/case-study.md" target="_blank">案例解读 ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/docs/captions.md" target="_blank">抓不到字幕怎么办 ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/ROADMAP.md" target="_blank">路线图 ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/CHANGELOG.md" target="_blank">更新记录 ↗</a>
+    <a href="https://github.com/chanyanming-a11y/youtube-interview-digest/blob/main/SECURITY.md" target="_blank">安全 ↗</a>
   </div>
+</section>
 
-  <footer>MIT License · 用于个人学习与研究的油管访谈精读 skill · v1.3.0</footer>
+<footer>
+  <span>MIT License · 用于个人学习与研究</span>
+  <span>v1.3.0 · 报告模板 r6</span>
+  <span>页面与仓库 main 同步更新于 2026-12-20</span>
+</footer>
+
 </div>
+
+<script>
+(function(){
+  var details = [
+    ["思维导图","由 <code>framework</code>（标题 → 要点）自动生成彩色分支，可折叠、平移、缩放、适应画布、全屏、导出 SVG / PNG；「文字大纲」一键复制 Markdown 大纲。点节点会让右栏滚到对应段落并闪烁，播放器就绪时同步 seek。"],
+    ["精华速览","一句话结论、3–6 条 TL;DR、价值评分（1–5）与「适合谁 / 优点 / 不足 / 读之前的局限」，每条都带可点击时间戳。"],
+    ["内容结构","按视频顺序把访谈分成 5–8 个框架节点，每个节点有概括和 2–7 个带时间码的要点；右栏「详解」也按这套章节归组。"],
+    ["主要观点","只收可被反驳的主张，并标注论据类型（数据 / 案例 / 经历 / 类比），不写「双方都有道理」式和稀泥的结论。"],
+    ["金句","中英对照 + 「为什么值得记」；英文原句与字幕模糊比对（阈值 0.6），匹配不上就拒绝出报告。"],
+    ["观点冲突","按嘉宾 vs 主持人 / 行业共识 / 其他权威 / 评论区 / 前后自相矛盾五类逐一排查，每组都给出有立场的分析，至少 1 组。"],
+    ["讨论热点","结合「重复观看」热度曲线（100 点采样）与评论里观众自己打的时间戳，给出热度值、成因判断，并标出观众跳过的冷区。"],
+    ["评论区","高赞评论按主题归纳，标出认同 / 质疑 / 补充 / 玩笑；引用前先做事实核查，公开报告不含评论者用户名。"],
+    ["资源术语","提到的书、工具、公司、人物，以及译名说明、嘉宾口误与字幕错误更正。"]
+  ];
+  var btn = document.querySelectorAll("#mods .mod"), out = document.getElementById("modDetail");
+  function show(i){
+    btn.forEach(function(b,k){ b.classList.toggle("on", k === i); });
+    out.innerHTML = "<h3>" + details[i][0] + "</h3><p>" + details[i][1] + "</p>";
+  }
+  btn.forEach(function(b){ b.addEventListener("click", function(){ show(Number(b.dataset.i)); }); });
+})();
+</script>
 </body>
 </html>
